@@ -1,28 +1,29 @@
 /* Tapwell prototype styles. Everything is prefixed tw- so it cannot clash with the older demo pages. */
 
 .tw-root {
-  --alabaster: #f8f6f1;
-  --cream: #efece6;
-  --band: #f3efe8;
+  --alabaster: #f4f5f3;
+  --cream: #eaece8;
+  --band: #eef0ec;
   --white: #ffffff;
-  --line: #e6e1d8;
-  --espresso: #1c1917;
-  --espresso-2: #292524;
-  --taupe: #78716c;
-  --gold: #c6a87c;
-  --gold-deep: #b59463;
-  --sage: #2e6f40;
-  --sage-soft: #e6f0e8;
-  --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.04), 0 4px 14px rgba(28, 25, 23, 0.05);
-  --shadow: 0 2px 6px rgba(28, 25, 23, 0.04), 0 18px 40px -12px rgba(28, 25, 23, 0.16);
-  --shadow-lg: 0 30px 80px -20px rgba(28, 25, 23, 0.28), 0 8px 24px -8px rgba(28, 25, 23, 0.12);
+  --line: #dce0da;
+  --espresso: #122620;
+  --espresso-2: #1b362d;
+  --ink: #111c18;
+  --taupe: #5c6b65;
+  --gold: #c49a6c;
+  --gold-deep: #b08658;
+  --sage: #236b4e;
+  --sage-soft: #e3efe9;
+  --shadow-sm: 0 1px 2px rgba(17, 28, 24, 0.04), 0 4px 14px rgba(17, 28, 24, 0.05);
+  --shadow: 0 2px 6px rgba(17, 28, 24, 0.04), 0 18px 40px -12px rgba(17, 28, 24, 0.16);
+  --shadow-lg: 0 30px 80px -20px rgba(17, 28, 24, 0.28), 0 8px 24px -8px rgba(17, 28, 24, 0.12);
   --serif: var(--font-serif), "Iowan Old Style", Georgia, serif;
   --sans: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --gold-foil: linear-gradient(115deg, #b59463 0%, #e9d5b0 28%, #c6a87c 48%, #f3e3c4 62%, #b59463 100%);
+  --gold-foil: linear-gradient(115deg, #b08658 0%, #dcbb94 30%, #c49a6c 50%, #e4c8a4 64%, #b08658 100%);
 
   min-height: 100vh;
   background: var(--alabaster);
-  color: var(--espresso);
+  color: var(--ink);
   font-family: var(--sans);
   letter-spacing: -0.005em;
   -webkit-font-smoothing: antialiased;
@@ -83,11 +84,11 @@
   align-items: center;
   gap: 4px;
   padding: 5px;
-  background: rgba(28, 25, 23, 0.92);
+  background: rgba(17, 28, 24, 0.92);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-radius: 999px;
-  box-shadow: 0 10px 30px -8px rgba(28, 25, 23, 0.45);
+  box-shadow: 0 10px 30px -8px rgba(17, 28, 24, 0.45);
   color: #fff;
 }
 
@@ -158,7 +159,7 @@
 .tw-root .tw-pill-dark {
   background: var(--espresso);
   color: #fff;
-  box-shadow: 0 6px 16px -6px rgba(28, 25, 23, 0.5);
+  box-shadow: 0 6px 16px -6px rgba(17, 28, 24, 0.5);
 }
 
 .tw-root .tw-pill-dark:hover {
@@ -225,20 +226,20 @@
   height: 7px;
   border-radius: 50%;
   background: var(--sage);
-  box-shadow: 0 0 0 0 rgba(46, 111, 64, 0.5);
+  box-shadow: 0 0 0 0 rgba(35, 107, 78, 0.5);
   animation: tw-pulse 2s infinite;
   flex: none;
 }
 
 @keyframes tw-pulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(46, 111, 64, 0.45);
+    box-shadow: 0 0 0 0 rgba(35, 107, 78, 0.45);
   }
   70% {
-    box-shadow: 0 0 0 8px rgba(46, 111, 64, 0);
+    box-shadow: 0 0 0 8px rgba(35, 107, 78, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(46, 111, 64, 0);
+    box-shadow: 0 0 0 0 rgba(35, 107, 78, 0);
   }
 }
 
@@ -300,10 +301,10 @@
   height: 680px;
   padding: 11px;
   border-radius: 58px;
-  background: linear-gradient(145deg, #3b3632 0%, #1c1917 35%, #0f0d0c 70%, #2b2724 100%);
+  background: linear-gradient(145deg, #36393a 0%, #122620 35%, #0c0e0e 70%, #26292a 100%);
   box-shadow:
     inset 0 0 0 1.5px rgba(255, 255, 255, 0.14),
-    inset 0 0 0 5px #0d0b0a,
+    inset 0 0 0 5px #0a0c0c,
     var(--shadow-lg);
 }
 
@@ -311,7 +312,7 @@
   position: absolute;
   width: 4px;
   border-radius: 2px;
-  background: linear-gradient(90deg, #2b2724, #4a443f);
+  background: linear-gradient(90deg, #26292a, #45494a);
 }
 
 .tw-iphone-btn-a {
@@ -393,23 +394,23 @@
   border-radius: 18px;
   padding: 16px 16px 14px;
   background:
-    radial-gradient(120% 70% at 100% 0%, rgba(198, 168, 124, 0.22), transparent 60%),
-    linear-gradient(160deg, #2a2522 0%, var(--espresso) 55%, #141210 100%);
+    radial-gradient(120% 70% at 100% 0%, rgba(196, 154, 108, 0.22), transparent 60%),
+    linear-gradient(160deg, #1b362d 0%, var(--espresso) 55%, #0c1a15 100%);
   color: var(--alabaster);
-  box-shadow: 0 18px 40px -14px rgba(28, 25, 23, 0.55), inset 0 0 0 1px rgba(198, 168, 124, 0.25);
+  box-shadow: 0 18px 40px -14px rgba(17, 28, 24, 0.55), inset 0 0 0 1px rgba(196, 154, 108, 0.25);
 }
 
 .tw-pass-sheen {
   position: absolute;
   inset: 0;
-  background: linear-gradient(105deg, transparent 35%, rgba(243, 227, 196, 0.12) 48%, transparent 60%);
+  background: linear-gradient(105deg, transparent 35%, rgba(234, 211, 180, 0.12) 48%, transparent 60%);
   transform: translateX(-100%);
   animation: tw-sheen 6s ease-in-out infinite;
   pointer-events: none;
 }
 
 .tw-pass.is-full .tw-pass-sheen {
-  background: linear-gradient(105deg, transparent 30%, rgba(243, 227, 196, 0.32) 48%, transparent 66%);
+  background: linear-gradient(105deg, transparent 30%, rgba(234, 211, 180, 0.32) 48%, transparent 66%);
   animation-duration: 2.4s;
 }
 
@@ -460,7 +461,7 @@
   font-size: 9.5px;
   font-weight: 600;
   letter-spacing: 0.12em;
-  color: rgba(248, 246, 241, 0.55);
+  color: rgba(248, 249, 248, 0.55);
 }
 
 .tw-pass-value {
@@ -481,9 +482,9 @@
   position: relative;
   margin: 14px -16px;
   padding: 14px 16px;
-  background: linear-gradient(180deg, rgba(248, 246, 241, 0.06), rgba(248, 246, 241, 0.02));
-  border-top: 1px solid rgba(198, 168, 124, 0.18);
-  border-bottom: 1px solid rgba(198, 168, 124, 0.18);
+  background: linear-gradient(180deg, rgba(248, 249, 248, 0.06), rgba(248, 249, 248, 0.02));
+  border-top: 1px solid rgba(196, 154, 108, 0.18);
+  border-bottom: 1px solid rgba(196, 154, 108, 0.18);
 }
 
 .tw-stamp-grid {
@@ -503,8 +504,8 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  border: 1.5px dashed rgba(198, 168, 124, 0.45);
-  color: rgba(248, 246, 241, 0.4);
+  border: 1.5px dashed rgba(196, 154, 108, 0.45);
+  color: rgba(248, 249, 248, 0.4);
   font-size: 12px;
 }
 
@@ -512,7 +513,7 @@
   border: 0;
   background: var(--alabaster);
   color: var(--espresso);
-  box-shadow: inset 0 0 0 2px rgba(198, 168, 124, 0.6);
+  box-shadow: inset 0 0 0 2px rgba(196, 154, 108, 0.6);
 }
 
 .tw-stamp.is-last.is-filled {
@@ -527,7 +528,7 @@
   0% {
     transform: scale(0.2) rotate(-25deg);
     opacity: 0;
-    box-shadow: 0 0 0 0 rgba(198, 168, 124, 0.9);
+    box-shadow: 0 0 0 0 rgba(196, 154, 108, 0.9);
   }
   60% {
     transform: scale(1.18) rotate(6deg);
@@ -535,7 +536,7 @@
   }
   100% {
     transform: none;
-    box-shadow: 0 0 0 14px rgba(198, 168, 124, 0);
+    box-shadow: 0 0 0 14px rgba(196, 154, 108, 0);
   }
 }
 
@@ -559,7 +560,7 @@
   font-size: 10px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(248, 246, 241, 0.7);
+  color: rgba(248, 249, 248, 0.7);
 }
 
 .tw-pass-reward-title {
@@ -589,7 +590,7 @@
 .tw-pass-id {
   font-size: 10.5px;
   letter-spacing: 0.08em;
-  color: rgba(248, 246, 241, 0.45);
+  color: rgba(248, 249, 248, 0.45);
   font-variant-numeric: tabular-nums;
 }
 
@@ -686,7 +687,7 @@
 }
 
 .tw-dark p {
-  color: rgba(248, 246, 241, 0.65) !important;
+  color: rgba(248, 249, 248, 0.65) !important;
 }
 
 .tw-toggle {
@@ -782,7 +783,7 @@
 }
 
 .tw-dark .tw-plan-price span {
-  color: rgba(248, 246, 241, 0.6);
+  color: rgba(248, 249, 248, 0.6);
 }
 
 .tw-plan ul {
@@ -798,7 +799,7 @@
 }
 
 .tw-dark ul {
-  border-color: rgba(248, 246, 241, 0.12);
+  border-color: rgba(248, 249, 248, 0.12);
 }
 
 .tw-plan li {
@@ -1033,7 +1034,7 @@
   background: var(--band);
   border-radius: 32px;
   padding: 32px;
-  border: 1px solid #ebe5db;
+  border: 1px solid #dce0da;
 }
 
 .tw-band-top {
@@ -1232,8 +1233,8 @@
 }
 
 .tw-bar-striped {
-  background: repeating-linear-gradient(135deg, #d9d2c6 0 3px, transparent 3px 6px);
-  box-shadow: inset 0 0 0 1px #d9d2c6;
+  background: repeating-linear-gradient(135deg, #c9d0c9 0 3px, transparent 3px 6px);
+  box-shadow: inset 0 0 0 1px #c9d0c9;
 }
 
 .tw-bar-solid {
@@ -1270,8 +1271,8 @@
 }
 
 .tw-legend-striped {
-  background: repeating-linear-gradient(135deg, #d9d2c6 0 2px, transparent 2px 4px);
-  box-shadow: inset 0 0 0 1px #d9d2c6;
+  background: repeating-linear-gradient(135deg, #c9d0c9 0 2px, transparent 2px 4px);
+  box-shadow: inset 0 0 0 1px #c9d0c9;
 }
 
 .tw-legend-solid {
@@ -1394,7 +1395,7 @@
   color: var(--taupe);
   padding: 8px;
   border-radius: 16px;
-  border: 1.5px dashed #ddd6ca;
+  border: 1.5px dashed #cfd5cf;
 }
 
 .tw-ccard {
@@ -1465,7 +1466,7 @@
   height: 10px;
   border-radius: 50%;
   background: var(--cream);
-  box-shadow: inset 0 0 0 1px #ddd6ca;
+  box-shadow: inset 0 0 0 1px #cfd5cf;
 }
 
 .tw-dots span.is-on {
@@ -1474,7 +1475,7 @@
 }
 
 .tw-dots.is-dark span {
-  background: rgba(248, 246, 241, 0.12);
+  background: rgba(248, 249, 248, 0.12);
   box-shadow: none;
 }
 
@@ -1499,13 +1500,13 @@
   background: var(--espresso);
   border-color: var(--espresso);
   color: #fff;
-  box-shadow: 0 18px 36px -14px rgba(28, 25, 23, 0.6);
+  box-shadow: 0 18px 36px -14px rgba(17, 28, 24, 0.6);
 }
 
 .tw-ccard-hero .tw-ccard-name span,
 .tw-ccard-hero .tw-ccard-meta,
 .tw-ccard-hero .tw-ccard-id {
-  color: rgba(248, 246, 241, 0.6);
+  color: rgba(248, 249, 248, 0.6);
 }
 
 .tw-ccard-hero .tw-ccard-meta svg {
@@ -1522,7 +1523,7 @@
 }
 
 .tw-badge-regular {
-  background: rgba(198, 168, 124, 0.16);
+  background: rgba(196, 154, 108, 0.16);
   color: var(--gold);
 }
 
@@ -1591,7 +1592,7 @@
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: rgba(28, 25, 23, 0.35);
+  background: rgba(17, 28, 24, 0.35);
   backdrop-filter: blur(4px);
   display: grid;
   place-items: center;
@@ -1776,7 +1777,7 @@
   width: 460px;
   height: 460px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(198, 168, 124, 0.35), transparent 65%);
+  background: radial-gradient(circle, rgba(196, 154, 108, 0.35), transparent 65%);
   z-index: 0;
 }
 
@@ -1954,7 +1955,7 @@
   height: 3px;
   border-radius: 2px;
   background: var(--sage);
-  box-shadow: 0 0 14px 4px rgba(46, 111, 64, 0.45);
+  box-shadow: 0 0 14px 4px rgba(35, 107, 78, 0.45);
   animation: tw-scan 0.9s ease-in-out;
 }
 
@@ -1973,7 +1974,7 @@
 .tw-pass-id {
   font-size: 10.5px;
   letter-spacing: 0.08em;
-  color: rgba(248, 246, 241, 0.55);
+  color: rgba(248, 249, 248, 0.55);
   font-variant-numeric: tabular-nums;
 }
 
@@ -2046,7 +2047,7 @@
 }
 
 .tw-wallet-status.is-ok {
-  color: #7fc893;
+  color: #7fd0ab;
 }
 
 .tw-wallet-stack {
@@ -2291,7 +2292,7 @@
 }
 
 .tw-dash-mark {
-  color: #cfc7ba;
+  color: #c3cbc5;
 }
 
 /* checkout */
@@ -2637,7 +2638,7 @@
 
 .tw-avatar.is-anon {
   background: transparent;
-  border: 1.5px dashed #d9d2c6;
+  border: 1.5px dashed #c9d0c9;
   color: var(--taupe);
 }
 
@@ -2753,10 +2754,10 @@
 /* ---------- Marketing v3: dark hero + airy alabaster body ---------- */
 
 .tw-root {
-  --obsidian: #161412;
-  --ivory: #faf8f5;
-  --stone: #a8a29e;
-  --champagne: #c8a97e;
+  --obsidian: #122620;
+  --ivory: #f8f9f8;
+  --stone: #9db0a7;
+  --champagne: #c49a6c;
 }
 
 .tw-dark {
@@ -2784,7 +2785,7 @@
 }
 
 .tw-root .tw-pill-gold:hover {
-  background: #d4b88f;
+  background: #b08658;
 }
 
 .tw-mkt {
@@ -2804,7 +2805,7 @@
   width: min(1100px, calc(100% - 32px));
   margin: 0;
   padding: 8px 8px 8px 20px;
-  background: rgba(22, 20, 18, 0.82);
+  background: rgba(18, 38, 32, 0.9);
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.35);
   color: var(--ivory);
@@ -2837,7 +2838,7 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(200, 169, 126, 0.55);
+  border: 1px solid rgba(196, 154, 108, 0.55);
   color: var(--champagne);
 }
 
@@ -2904,7 +2905,7 @@
 .tw-root .tw-text-link {
   font-size: 15px;
   color: var(--stone);
-  border-bottom: 1px solid rgba(168, 162, 158, 0.35);
+  border-bottom: 1px solid rgba(157, 176, 167, 0.35);
   padding-bottom: 2px;
   transition: color 0.2s, border-color 0.2s;
 }
@@ -2923,7 +2924,7 @@
 .tw-hero2-phone .tw-iphone {
   box-shadow:
     inset 0 0 0 1.5px rgba(255, 255, 255, 0.12),
-    inset 0 0 0 5px #0d0b0a,
+    inset 0 0 0 5px #0a0c0c,
     0 40px 80px -30px rgba(0, 0, 0, 0.7);
 }
 
@@ -3098,22 +3099,6 @@ span.tw-wallet-more {
   box-shadow: 0 0 0 2px var(--white), 0 0 0 3.5px var(--espresso);
 }
 
-.tw-chip-espresso {
-  background: linear-gradient(135deg, #1c1917 55%, #c8a97e 55%);
-}
-
-.tw-chip-alabaster {
-  background: linear-gradient(135deg, #f8f6f1 55%, #1c1917 55%);
-}
-
-.tw-chip-sage {
-  background: linear-gradient(135deg, #3f5a46 55%, #e9e4d6 55%);
-}
-
-.tw-chip-obsidian {
-  background: #0f0e0d;
-}
-
 .tw-studio-preview {
   display: flex;
   flex-direction: column;
@@ -3196,7 +3181,7 @@ span.tw-wallet-more {
 }
 
 .tw-plaque-black .tw-plaque-face {
-  background: #1b1a19;
+  background: #1a1d1c;
   color: var(--champagne);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 18px 30px -16px rgba(0, 0, 0, 0.6);
 }
@@ -3219,7 +3204,7 @@ span.tw-wallet-more {
   display: grid;
   padding: 6px;
   border-radius: 10px;
-  background: #faf8f5;
+  background: #f8f9f8;
 }
 
 .tw-plaque-qr svg {
@@ -3236,67 +3221,124 @@ span.tw-wallet-more {
 }
 
 /* pass finishes */
-.tw-finish-obsidian {
-  background: #0f0e0d !important;
-  box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+.tw-pass.tw-finish-forest {
+  background: linear-gradient(160deg, #1b362d 0%, #122620 55%, #0c1a15 100%);
 }
 
-.tw-finish-sage {
-  background: linear-gradient(160deg, #46624d, #34503c) !important;
-  box-shadow: 0 18px 40px -14px rgba(30, 50, 35, 0.55), inset 0 0 0 1px rgba(233, 228, 214, 0.18) !important;
+.tw-pass .tw-stamp.is-filled {
+  background: rgba(196, 154, 108, 0.14);
+  color: var(--gold);
+  box-shadow: inset 0 0 0 1.5px var(--gold);
 }
 
-.tw-finish-sage .tw-pass-strip,
-.tw-finish-obsidian .tw-pass-strip {
-  border-color: rgba(233, 228, 214, 0.14);
-}
-
-.tw-finish-sage .tw-stamp.is-filled {
-  color: #34503c;
-}
-
-.tw-finish-alabaster {
-  background: #f8f6f1 !important;
-  color: var(--espresso) !important;
-  box-shadow: 0 18px 40px -16px rgba(28, 25, 23, 0.25), inset 0 0 0 1px #e6e1d8 !important;
-}
-
-.tw-finish-alabaster .tw-pass-label,
-.tw-finish-alabaster .tw-pass-id,
-.tw-finish-alabaster .tw-pass-reward-kicker {
-  color: rgba(28, 25, 23, 0.5);
-}
-
-.tw-finish-alabaster .tw-gold-text,
-.tw-finish-alabaster .tw-pass-reward-title {
-  background: none;
-  color: var(--espresso);
-  -webkit-text-fill-color: currentColor;
-}
-
-.tw-finish-alabaster .tw-pass-strip {
-  background: rgba(28, 25, 23, 0.03);
-  border-color: rgba(28, 25, 23, 0.08);
-}
-
-.tw-finish-alabaster .tw-stamp {
-  border-color: rgba(28, 25, 23, 0.2);
-  color: rgba(28, 25, 23, 0.35);
-}
-
-.tw-finish-alabaster .tw-stamp.is-filled {
-  background: var(--espresso);
-  color: var(--ivory);
+.tw-pass .tw-stamp.is-last.is-filled {
+  background: var(--gold-foil);
+  color: #122620;
   box-shadow: none;
 }
 
-.tw-finish-alabaster .tw-shopmark {
-  background: var(--espresso);
-  color: var(--ivory);
+.tw-pass.tw-finish-midnight {
+  background: linear-gradient(160deg, #26313b 0%, #1b232b 60%, #141a20 100%);
+  box-shadow: 0 18px 40px -14px rgba(10, 16, 22, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
-.tw-finish-alabaster .tw-pass-qr {
-  box-shadow: inset 0 0 0 1px #e6e1d8;
+.tw-finish-midnight .tw-pass-strip {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.tw-finish-midnight .tw-stamp.is-filled {
+  background: rgba(248, 249, 248, 0.1);
+  color: #f8f9f8;
+  box-shadow: inset 0 0 0 1.5px rgba(248, 249, 248, 0.55);
+}
+
+/* light finishes: Warm Stone & Ink, Sage & Ivory */
+.tw-pass.tw-finish-stone,
+.tw-pass.tw-finish-sage {
+  color: var(--ink);
+  box-shadow: 0 18px 40px -16px rgba(17, 28, 24, 0.22), inset 0 0 0 1px #dce0da;
+}
+
+.tw-pass.tw-finish-stone {
+  background: #f4f5f3;
+}
+
+.tw-pass.tw-finish-sage {
+  background: #dfe8e0;
+  box-shadow: 0 18px 40px -16px rgba(17, 28, 24, 0.22), inset 0 0 0 1px #c9d8cc;
+}
+
+.tw-finish-stone .tw-pass-label,
+.tw-finish-stone .tw-pass-id,
+.tw-finish-stone .tw-pass-reward-kicker,
+.tw-finish-sage .tw-pass-label,
+.tw-finish-sage .tw-pass-id,
+.tw-finish-sage .tw-pass-reward-kicker {
+  color: rgba(17, 28, 24, 0.5);
+}
+
+.tw-finish-stone .tw-gold-text,
+.tw-finish-stone .tw-pass-reward-title,
+.tw-finish-sage .tw-gold-text,
+.tw-finish-sage .tw-pass-reward-title {
+  background: none;
+  color: var(--ink);
+  -webkit-text-fill-color: currentColor;
+}
+
+.tw-finish-stone .tw-pass-strip,
+.tw-finish-sage .tw-pass-strip {
+  background: rgba(17, 28, 24, 0.03);
+  border-color: rgba(17, 28, 24, 0.08);
+}
+
+.tw-finish-stone .tw-stamp,
+.tw-finish-sage .tw-stamp {
+  border-color: rgba(17, 28, 24, 0.2);
+  color: rgba(17, 28, 24, 0.35);
+}
+
+.tw-finish-stone .tw-stamp.is-filled {
+  background: var(--ink);
+  color: #f8f9f8;
+  box-shadow: none;
+}
+
+.tw-finish-sage .tw-stamp.is-filled {
+  background: #f8f9f4;
+  color: #2f5a45;
+  box-shadow: inset 0 0 0 1.5px #2f5a45;
+}
+
+.tw-finish-stone .tw-shopmark {
+  background: var(--ink);
+  color: #f8f9f8;
+}
+
+.tw-finish-sage .tw-shopmark {
+  background: #2f5a45;
+  color: #f8f9f4;
+}
+
+.tw-finish-stone .tw-pass-qr,
+.tw-finish-sage .tw-pass-qr {
+  box-shadow: inset 0 0 0 1px #dce0da;
+}
+
+.tw-chip-forest {
+  background: linear-gradient(135deg, #122620 55%, #c49a6c 55%);
+}
+
+.tw-chip-stone {
+  background: linear-gradient(135deg, #f4f5f3 55%, #111c18 55%);
+}
+
+.tw-chip-midnight {
+  background: #1b232b;
+}
+
+.tw-chip-sage {
+  background: linear-gradient(135deg, #dfe8e0 55%, #2f5a45 55%);
 }
 
 .tw-pass-shop {

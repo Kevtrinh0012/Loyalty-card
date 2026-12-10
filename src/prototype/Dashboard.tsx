@@ -21,9 +21,9 @@ const COLUMNS: { key: Column; title: string }[] = [
 ];
 
 const STAFF = [
-  { initials: "RS", name: "Rina S.", role: "Owner", tone: "#C6A87C" },
-  { initials: "JT", name: "Jonah T.", role: "Manager", tone: "#2E6F40" },
-  { initials: "AL", name: "Ava L.", role: "Barista", tone: "#78716C" },
+  { initials: "RS", name: "Rina S.", role: "Owner", tone: "#c49a6c" },
+  { initials: "JT", name: "Jonah T.", role: "Manager", tone: "#236b4e" },
+  { initials: "AL", name: "Ava L.", role: "Barista", tone: "#5c6b65" },
 ];
 
 const SORTS = ["Last scan", "Most stamps", "Name"] as const;
@@ -100,12 +100,12 @@ export default function Dashboard() {
         <div className="tw-side-group">
           <div className="tw-side-label">Locations</div>
           <button className={location === "All locations" ? "is-on" : ""} onClick={() => setLocation("All locations")}>
-            <span className="tw-loc-dot" style={{ background: "#1C1917" }} />
+            <span className="tw-loc-dot" style={{ background: "#122620" }} />
             All locations
           </button>
           {LOCATIONS.map((l, i) => (
             <button key={l} className={location === l ? "is-on" : ""} onClick={() => setLocation(l)}>
-              <span className="tw-loc-dot" style={{ background: ["#2E6F40", "#C6A87C", "#78716C"][i] }} />
+              <span className="tw-loc-dot" style={{ background: ["#236b4e", "#c49a6c", "#5c6b65"][i] }} />
               {l}
             </button>
           ))}
@@ -124,7 +124,7 @@ export default function Dashboard() {
             </span>
           </div>
           <div className="tw-side-me">
-            <span className="tw-avatar" style={{ background: "#C6A87C" }}>
+            <span className="tw-avatar" style={{ background: "#c49a6c" }}>
               RS
             </span>
             <div>
@@ -396,7 +396,7 @@ function GaugeWidget({ value }: { value: number }) {
               y1={cy - r1 * Math.sin(a)}
               x2={cx + r2 * Math.cos(a)}
               y2={cy - r2 * Math.sin(a)}
-              stroke={i <= on ? (i === on ? "#B59463" : "#1C1917") : "#E2DCD1"}
+              stroke={i <= on ? (i === on ? "#c49a6c" : "#122620") : "#dce0da"}
               strokeWidth={i === on ? 3.2 : 2.2}
               strokeLinecap="round"
             />

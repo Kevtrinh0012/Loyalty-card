@@ -70,7 +70,7 @@ export function QrCode({ value, size = 120, className = "" }: { value: string; s
   return (
     <svg className={className} width={size} height={size} viewBox={`-1 -1 ${n + 2} ${n + 2}`} shapeRendering="crispEdges" role="img" aria-label={`QR code ${value}`}>
       <rect x={-1} y={-1} width={n + 2} height={n + 2} fill="#fff" />
-      <path d={cells.map(([x, y]) => `M${x} ${y}h1v1h-1z`).join("")} fill="#1C1917" />
+      <path d={cells.map(([x, y]) => `M${x} ${y}h1v1h-1z`).join("")} fill="#111C18" />
     </svg>
   );
 }
@@ -81,7 +81,7 @@ export function QrCode({ value, size = 120, className = "" }: { value: string; s
  * (a QR code holding the pass serial number) that staff scan at checkout.
  * `scanCount` changes on each stamp so the newest stamp animates in.
  */
-export type PassFinish = "espresso" | "alabaster" | "sage" | "obsidian";
+export type PassFinish = "forest" | "stone" | "midnight" | "sage";
 
 export function WalletPass({
   stamps,
@@ -93,7 +93,7 @@ export function WalletPass({
   shopName = SHOP_NAME,
   rewardName = REWARD_NAME,
   total = STAMPS_NEEDED,
-  finish = "espresso",
+  finish = "forest",
 }: {
   stamps: number;
   scanCount?: number;

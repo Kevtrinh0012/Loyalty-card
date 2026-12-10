@@ -22,10 +22,10 @@ const FAQ = [
 ];
 
 const FINISHES: { id: PassFinish; label: string }[] = [
-  { id: "espresso", label: "Espresso & Gold" },
-  { id: "alabaster", label: "Alabaster & Charcoal" },
-  { id: "sage", label: "Matcha Sage" },
-  { id: "obsidian", label: "Matte Obsidian" },
+  { id: "forest", label: "Botanical Forest & Bronze" },
+  { id: "stone", label: "Warm Stone & Ink" },
+  { id: "midnight", label: "Midnight Slate" },
+  { id: "sage", label: "Sage & Ivory" },
 ];
 
 function slug(name: string) {

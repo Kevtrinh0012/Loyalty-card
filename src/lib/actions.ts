@@ -5,17 +5,10 @@
  */
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
 import { addStamp, createCustomer, findByMemberCode, getCustomer, getShop, redeemReward, resetData } from "./db";
 import { isSignedIn, signIn, signOut } from "./auth";
-import { getLang } from "./i18n";
 
 const YEAR = 60 * 60 * 24 * 365;
-
-export async function setLanguage(lang: "en" | "vi") {
-  (await cookies()).set("lang", lang, { maxAge: YEAR, path: "/", sameSite: "lax" });
-  revalidatePath("/", "layout");
-}
 
 export async function joinShop(shopSlug: string, formData: FormData) {
   const shop = getShop(shopSlug);
@@ -30,7 +23,6 @@ export async function joinShop(shopSlug: string, formData: FormData) {
     name,
     phone,
     smsOptIn: formData.get("sms") === "on",
-    lang: await getLang(),
   });
 
   // Remember this phone's card, so tapping the stand later adds a stamp.
@@ -102,5 +94,5 @@ export async function resetDemo() {
   resetData();
   const jar = await cookies();
   for (const c of jar.getAll()) if (c.name.startsWith("card_")) jar.delete(c.name);
-  redirect("/?reset=1");
+  redirect("/flows?reset=1");
 }

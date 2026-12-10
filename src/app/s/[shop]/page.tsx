@@ -14,7 +14,7 @@ export default async function JoinPage(props: PageProps<"/s/[shop]">) {
   const { error } = await props.searchParams;
   const shop = getShop(slug);
   if (!shop) notFound();
-  const { lang, t } = await getDict();
+  const { t } = await getDict();
 
   const cardId = (await cookies()).get(`card_${slug}`)?.value;
   const existing = cardId ? getCustomer(cardId) : undefined;
@@ -29,7 +29,7 @@ export default async function JoinPage(props: PageProps<"/s/[shop]">) {
         <div className="reward-box" style={{ borderColor: shop.color }}>
           <div className="small muted">{fill(t.stampsToReward, { n: shop.stampsNeeded })}</div>
           <div className="reward-text">
-            🎁 {lang === "vi" ? shop.rewardVi : shop.rewardEn}
+            🎁 {shop.reward}
           </div>
           {shop.welcomeStamps > 0 && <div className="small">{fill(t.joinGift, { n: shop.welcomeStamps })}</div>}
         </div>
@@ -43,7 +43,7 @@ export default async function JoinPage(props: PageProps<"/s/[shop]">) {
           </div>
         ) : (
           <form action={joinShop.bind(null, slug)} className="card form">
-            {error && <p className="alert warn">{lang === "vi" ? "Vui lòng nhập tên và số điện thoại." : "Please enter your name and phone number."}</p>}
+            {error && <p className="alert warn">Please enter your name and phone number.</p>}
             <label>
               {t.yourName}
               <input name="name" required maxLength={40} autoComplete="given-name" />

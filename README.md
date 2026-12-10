@@ -1,23 +1,52 @@
-# StampKey (placeholder name) – loyalty card demo
+# Tapwell – QR + Apple Wallet loyalty (prototype)
 
-A digital stamp card for local shops. A customer taps their phone on a stand
-at the counter (or scans a QR code), joins in a few seconds, and collects
-stamps toward a reward. Staff give rewards from a phone or tablet. The owner
-sees simple numbers: who joined, who came back.
+Tapwell is a scan-to-join, scan-to-stamp loyalty card for local cafes and shops.
+A guest scans the QR code on a countertop stand to add a punch card to Apple
+Wallet (no app to download). At checkout, staff scan the QR code on the pass
+to add a stamp, and the pass updates on the guest's phone.
 
-**This is a demo.** The data is made up, logins are simple PINs, and the card
-lives on a web page instead of Apple/Google Wallet. It is for showing shops
-and for learning, not for real customers yet.
+**This is a prototype with made-up data.** "Tapwell" is a working name.
 
-English and Vietnamese: tap the 🌐 button at the top of any screen.
+## The interactive prototype (`/`)
+
+The home page is one React app with a floating switcher at the top:
+
+1. **Website**: marketing site with "Get Started" leading to a Plans page,
+   a demo checkout step (no card is charged), and a 4-column footer.
+2. **Merchant**: the dashboard for a sample cafe, *Matcha & Crumb*: QR scans,
+   repeat customers, passes in Apple Wallet, estimated repeat revenue, a
+   "How we track this" panel, and the customer board.
+3. **Customer**: the native Apple Wallet screen with the Matcha & Crumb pass.
+   "Simulate Checkout QR Scan" adds a stamp; at 8/8 the reward unlocks and
+   "Redeem Reward" resets the card. "•••" opens the pass details.
+
+The views share one in-browser state: a scan updates the dashboard. The
+refresh button on the switcher resets everything. Code: `src/prototype/`.
+
+### What can really be tracked with an Apple Wallet pass (no app)
+
+- **Stamps and repeat visits**: each pass has its own serial number, which is
+  what its QR code holds. Each checkout scan is logged against it. The guest is
+  anonymous unless they type a name or email before adding the pass.
+- **Passes in Wallet**: the iPhone calls our web service to register a pass
+  when it's added and to unregister it when it's removed (or when the guest
+  turns off automatic updates), so we can keep a near-exact live count.
+  Apple shares no data on when a pass is opened.
+- **Revenue**: with QR only, it's an estimate (repeat visits × average ticket).
+  Exact spend needs a POS connection that links the scan to the sale.
+
+## Working flows (`/flows`)
+
+The earlier working demo, for testing with a real phone: QR join page,
+staff screen that scans the customer's card, and owner page.
 
 ## What's inside
 
 | Screen | Address | Who uses it |
 |---|---|---|
-| Demo home | `/` | You, to jump to each screen |
+| Prototype | `/` | You, to show shops the product |
+| Flows home | `/flows` | You, to jump to each working screen |
 | Join page | `/s/lotus-nails` | Customer, from the QR poster |
-| NFC tap | `/tap/lotus-nails` | The link written on the NFC sticker. New phone → join page. Member → adds a stamp |
 | Stamp card | `/card/<card id>` | Customer. Shows stamps, a QR code and a member code |
 | Staff screen | `/staff/lotus-nails` | Staff. PIN **1234**. Scan the customer's QR or type the member code, then add a stamp or give the reward |
 | Owner dashboard | `/owner/lotus-nails` | Owner. PIN **9999**. Members, visits, rewards, people who came back, and the shop's links/QR |
@@ -26,9 +55,8 @@ There are two pretend shops: `lotus-nails` (nail salon, 8 stamps) and
 `boba-corner` (boba shop, 10 stamps). Member code **DEMO88** (Lotus) or
 **DEMO10** (Boba) has a reward ready, so you can try giving one.
 
-To stop people farming stamps, a tap only adds one stamp every few minutes
-(2 minutes in the demo; a real shop would use a few hours). Staff can always
-add a stamp.
+Stamps are only added by staff scanning the customer's card, so there is no
+self-serve way to farm stamps.
 
 ## Run it on your computer
 
@@ -51,8 +79,8 @@ Find your computer's local address (like `192.168.1.20`) and open
 screen only works on `https://` or `localhost`, so test scanning after you
 deploy (below), or type the member code instead.
 
-Reset the demo data any time with the "Reset demo data" button on the home
-page, or:
+Reset the demo data any time with the "Reset demo data" button on the flows
+page (`/flows`), or:
 ```
 npm run seed
 ```
@@ -73,31 +101,25 @@ Optional settings (Vercel → Project → Settings → Environment Variables):
 - `SESSION_SECRET`: any long random text. Makes the PIN login cookies safer.
 - `TIME_ZONE`: time zone for the owner dashboard, default `America/Los_Angeles`.
 
-## Try an NFC tap for real
-
-Any cheap NFC sticker (NTAG213/215) works for the demo. Use a free app like
-"NFC Tools" to write a **URL record** with your tap link, e.g.
-`https://loyalty-card-xyz.vercel.app/tap/lotus-nails`. Tap it with a phone:
-the first time it opens the join page, after that it adds a stamp.
-
 ## How the code is laid out
 
 ```
 src/app/            the screens (each folder is a web address)
-  page.tsx          demo home
+  page.tsx          the interactive prototype (see src/prototype/)
+  flows/            home for the working flows below
   s/[shop]/         join page
-  tap/[shop]/       NFC tap handler
   card/[cardId]/    customer's stamp card
   staff/[shop]/     staff screen (+ c/[cardId] for one customer)
   owner/[shop]/     owner dashboard
   api/wallet/apple/ Apple Wallet pass (placeholder)
+src/prototype/      the prototype: store.tsx (shared state), Marketing, Plans,
+                    Dashboard, Customer, site.tsx (nav, footer, plans), phone.tsx
 src/lib/
   db.ts             saving and reading data (JSON file for now)
   seed-data.ts      the made-up demo shops and customers
-  i18n.ts           every word on screen in English + Vietnamese
+  i18n.ts           every word on the working-flow screens
   actions.ts        what each button does
   auth.ts           PIN login
-  nfc.ts            NFC tap checking (placeholder for NTAG 424 DNA)
   wallet/apple.ts   Apple Wallet pass content
   config.ts         brand name (change it here once you pick one)
 supabase/schema.sql database tables for later
@@ -113,9 +135,7 @@ supabase/schema.sql database tables for later
    the pass with `passkit-generator`. The pass design is ready in
    `src/lib/wallet/apple.ts`; preview it at `/api/wallet/apple/<card id>?preview=1`.
 4. **Google Wallet**: free, but Google must approve the account first.
-5. **Anti-cheat NFC**: NTAG 424 DNA stickers put a one-time code in every
-   tap, so a saved link can't be reused. See `src/lib/nfc.ts`.
-6. **Texts** (comeback reminders): needs Twilio and US carrier (10DLC)
+5. **Texts** (comeback reminders): needs Twilio and US carrier (10DLC)
    registration. The join form already asks for consent.
 
 ## Commands

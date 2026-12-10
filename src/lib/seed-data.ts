@@ -13,11 +13,9 @@ const SHOPS: Shop[] = [
     color: "#b5476b",
     stampsNeeded: 8,
     welcomeStamps: 1,
-    rewardEn: "$10 off any service",
-    rewardVi: "Giảm $10 cho mọi dịch vụ",
+    reward: "$10 off any service",
     staffPin: "1234",
     ownerPin: "9999",
-    tapCooldownMinutes: 2, // short for the demo; a real shop would use ~4 hours
   },
   {
     slug: "boba-corner",
@@ -26,11 +24,9 @@ const SHOPS: Shop[] = [
     color: "#2f7d6d",
     stampsNeeded: 10,
     welcomeStamps: 1,
-    rewardEn: "1 free drink",
-    rewardVi: "1 ly nước miễn phí",
+    reward: "1 free drink",
     staffPin: "1234",
     ownerPin: "9999",
-    tapCooldownMinutes: 2,
   },
 ];
 
@@ -77,7 +73,6 @@ export function buildSeedData(): Data {
         name: `${FIRST[Math.floor(rand() * FIRST.length)]} ${LAST[Math.floor(rand() * LAST.length)]}`,
         phone: `(555) 01${String(Math.floor(rand() * 100)).padStart(2, "0")}-${String(1000 + i)}`,
         smsOptIn: rand() > 0.35,
-        lang: rand() > 0.5 ? "vi" : "en",
         memberCode: code(),
         stamps: shop.welcomeStamps,
         rewardsRedeemed: 0,
@@ -100,7 +95,7 @@ export function buildSeedData(): Data {
         }
         c.stamps += 1;
         c.lastStampAt = at;
-        events.push({ id: id(8), shopSlug: shop.slug, customerId: cid, type: "stamp", source: rand() > 0.3 ? "tap" : "staff", at });
+        events.push({ id: id(8), shopSlug: shop.slug, customerId: cid, type: "stamp", source: "staff", at });
       }
       customers.push(c);
     }
@@ -116,7 +111,6 @@ export function buildSeedData(): Data {
       name: "Demo Customer",
       phone: "(555) 010-0000",
       smsOptIn: true,
-      lang: "en",
       memberCode: shop.slug === "lotus-nails" ? "DEMO88" : "DEMO10",
       stamps: shop.stampsNeeded,
       rewardsRedeemed: 1,

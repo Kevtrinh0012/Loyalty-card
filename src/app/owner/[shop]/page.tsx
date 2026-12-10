@@ -18,7 +18,7 @@ export default async function OwnerPage(props: PageProps<"/owner/[shop]">) {
   const { error } = await props.searchParams;
   const shop = getShop(slug);
   if (!shop) notFound();
-  const { lang, t } = await getDict();
+  const { t } = await getDict();
 
   if (!(await isSignedIn("owner", slug))) {
     return (
@@ -38,7 +38,7 @@ export default async function OwnerPage(props: PageProps<"/owner/[shop]">) {
   }
 
   const s = getShopStats(slug);
-  const locale = lang === "vi" ? "vi-VN" : "en-US";
+  const locale = "en-US";
   const maxDay = Math.max(1, ...s.perDay.map((d) => d.stamps + d.joins));
 
   const h = await headers();
@@ -54,7 +54,6 @@ export default async function OwnerPage(props: PageProps<"/owner/[shop]">) {
     [t.rewards30, s.redeemed30d],
     [t.rewardsReady, s.rewardsReady],
     [t.returning, `${s.returningPct}%`],
-    [t.tapShare, `${s.tapShare}%`],
   ];
 
   const evLabel = { join: t.evJoin, stamp: t.evStamp, redeem: t.evRedeem } as const;
@@ -93,7 +92,7 @@ export default async function OwnerPage(props: PageProps<"/owner/[shop]">) {
                 <li key={e.id}>
                   <span>
                     <strong>{e.customerName}</strong> {evLabel[e.type]}
-                    {e.type === "stamp" && <span className="pill">{e.source === "tap" ? t.viaTap : t.viaStaff}</span>}
+                    {e.type === "stamp" && <span className="pill">{t.viaStaff}</span>}
                   </span>
                   <span className="muted small">
                     {new Date(e.at).toLocaleString(locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: TIME_ZONE })}
@@ -108,9 +107,6 @@ export default async function OwnerPage(props: PageProps<"/owner/[shop]">) {
             <div className="qr small-qr" dangerouslySetInnerHTML={{ __html: joinQr }} />
             <p className="small">
               {t.linkJoin}: <code>{joinUrl}</code>
-            </p>
-            <p className="small">
-              {t.linkTap}: <code>{`${origin}/tap/${slug}`}</code>
             </p>
             <p className="small">
               {t.linkStaff}: <code>{`${origin}/staff/${slug}`}</code>

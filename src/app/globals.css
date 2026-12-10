@@ -1,12 +1,12 @@
 :root {
-  --bg: #f6f3ee;
-  --ink: #1f2a37;
-  --muted: #6b7280;
+  --bg: #f8f6f1;
+  --ink: #1c1917;
+  --muted: #78716c;
   --card: #ffffff;
-  --line: #e7e2d9;
-  --brand: #1f2a37;
-  --ok-bg: #e7f6ec;
-  --ok-ink: #17663a;
+  --line: #e6e1d8;
+  --brand: #1c1917;
+  --ok-bg: #e6f0e8;
+  --ok-ink: #2e6f40;
   --warn-bg: #fff4e0;
   --warn-ink: #8a5300;
   --radius: 14px;
@@ -22,7 +22,7 @@ body {
   padding: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
 }
@@ -71,7 +71,8 @@ code {
   font-size: 1.05rem;
 }
 
-.lang-toggle {
+.header-link {
+  text-decoration: none;
   background: rgba(255, 255, 255, 0.18);
   color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.35);

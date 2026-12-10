@@ -18,7 +18,7 @@ export default async function StaffCustomerPage(props: PageProps<"/staff/[shop]/
 
   const customer = getCustomer(cardId);
   if (!customer || customer.shopSlug !== slug) notFound();
-  const { lang, t } = await getDict();
+  const { t } = await getDict();
   const ready = customer.stamps >= shop.stampsNeeded;
 
   return (
@@ -32,7 +32,7 @@ export default async function StaffCustomerPage(props: PageProps<"/staff/[shop]/
         <div className="card">
           <h1 className="no-margin">{customer.name}</h1>
           <p className="muted small">
-            {fill(t.member, { date: new Date(customer.joinedAt).toLocaleDateString(lang === "vi" ? "vi-VN" : "en-US") })} ·{" "}
+            {fill(t.member, { date: new Date(customer.joinedAt).toLocaleDateString("en-US") })} ·{" "}
             <code>{customer.memberCode}</code>
           </p>
           <div className="big-count" style={{ color: shop.color }}>
@@ -43,7 +43,7 @@ export default async function StaffCustomerPage(props: PageProps<"/staff/[shop]/
           </div>
           {ready && (
             <p className="alert ok">
-              🎁 {lang === "vi" ? shop.rewardVi : shop.rewardEn}
+              🎁 {shop.reward}
             </p>
           )}
         </div>

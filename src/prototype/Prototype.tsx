@@ -1,0 +1,55 @@
+"use client";
+import { BRAND_NAME } from "@/lib/config";
+import Customer from "./Customer";
+import Dashboard from "./Dashboard";
+import Marketing from "./Marketing";
+import { Globe, Layout, Nfc, Phone, Refresh } from "./icons";
+import { StoreProvider, useStore, type View } from "./store";
+import "./prototype.css";
+
+const VIEWS: { key: View; label: string; icon: typeof Globe }[] = [
+  { key: "marketing", label: "Website", icon: Globe },
+  { key: "dashboard", label: "Merchant", icon: Layout },
+  { key: "customer", label: "Customer", icon: Phone },
+];
+
+function Switcher() {
+  const { state, setView, reset } = useStore();
+  return (
+    <div className="tw-switcher" role="tablist" aria-label="Prototype views">
+      <span className="tw-switcher-brand" title={`${BRAND_NAME} prototype`}>
+        <Nfc size={14} />
+      </span>
+      {VIEWS.map(({ key, label, icon: Icon }) => (
+        <button key={key} role="tab" aria-selected={state.view === key} className={state.view === key ? "is-on" : ""} onClick={() => setView(key)}>
+          <Icon size={15} />
+          <span>{label}</span>
+        </button>
+      ))}
+      <span className="tw-switcher-sep" />
+      <button className="tw-switcher-reset" onClick={reset} title="Reset demo data" aria-label="Reset demo data">
+        <Refresh size={15} />
+      </button>
+    </div>
+  );
+}
+
+function Views() {
+  const { state } = useStore();
+  return (
+    <div className={`tw-root tw-view-${state.view}`}>
+      <Switcher />
+      {state.view === "marketing" ? <Marketing /> : null}
+      {state.view === "dashboard" ? <Dashboard /> : null}
+      {state.view === "customer" ? <Customer /> : null}
+    </div>
+  );
+}
+
+export default function Prototype() {
+  return (
+    <StoreProvider>
+      <Views />
+    </StoreProvider>
+  );
+}

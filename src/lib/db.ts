@@ -22,8 +22,7 @@ export type Shop = {
   color: string;
   stampsNeeded: number;
   welcomeStamps: number;
-  rewardEn: string;
-  rewardVi: string;
+  reward: string;
   staffPin: string;
   ownerPin: string;
   tapCooldownMinutes: number;
@@ -35,7 +34,6 @@ export type Customer = {
   name: string;
   phone: string;
   smsOptIn: boolean;
-  lang: "en" | "vi";
   memberCode: string; // short code staff can type if the camera fails
   stamps: number;
   rewardsRedeemed: number;
@@ -121,7 +119,6 @@ export function createCustomer(input: {
   name: string;
   phone: string;
   smsOptIn: boolean;
-  lang: "en" | "vi";
 }): Customer {
   const data = readData();
   const shop = data.shops.find((s) => s.slug === input.shopSlug);
@@ -141,7 +138,6 @@ export function createCustomer(input: {
     name: input.name,
     phone: input.phone,
     smsOptIn: input.smsOptIn,
-    lang: input.lang,
     memberCode: newMemberCode(new Set(data.customers.map((c) => c.memberCode))),
     stamps: shop.welcomeStamps,
     rewardsRedeemed: 0,

@@ -1,24 +1,26 @@
 import type { Metadata, Viewport } from "next";
+import { Inter, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { BRAND_NAME } from "@/lib/config";
-import { getLang } from "@/lib/i18n";
+
+const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
+const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-serif" });
 
 export const metadata: Metadata = {
-  title: `${BRAND_NAME} – loyalty card demo`,
-  description: "Digital stamp card for local shops. Demo.",
+  title: `${BRAND_NAME} – NFC + Apple Wallet loyalty (prototype)`,
+  description: "Tap-to-join, tap-to-stamp loyalty cards that live in Apple Wallet. Interactive prototype.",
   robots: { index: false },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#1f2a37",
+  themeColor: "#F8F6F1",
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const lang = await getLang();
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang={lang}>
+    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
       <body>{children}</body>
     </html>
   );

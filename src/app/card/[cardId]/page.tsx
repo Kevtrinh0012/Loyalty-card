@@ -15,7 +15,7 @@ export default async function CardPage(props: PageProps<"/card/[cardId]">) {
   const customer = getCustomer(cardId);
   if (!customer) notFound();
   const shop = getShop(customer.shopSlug)!;
-  const { lang, t } = await getDict();
+  const { t } = await getDict();
 
   const ready = customer.stamps >= shop.stampsNeeded;
   const qrSvg = await QRCode.toString(`lc:${customer.id}`, { type: "svg", margin: 1, width: 220 });
@@ -47,7 +47,7 @@ export default async function CardPage(props: PageProps<"/card/[cardId]">) {
           <div className="stamp-card-bottom">
             <strong>{fill(t.stampsOf, { have: customer.stamps, need: shop.stampsNeeded })}</strong>
             <span className="small">
-              {t.rewardIs}: {lang === "vi" ? shop.rewardVi : shop.rewardEn}
+              {t.rewardIs}: {shop.reward}
             </span>
           </div>
         </div>

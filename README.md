@@ -1,21 +1,41 @@
-# StampKey (placeholder name) – loyalty card demo
+# Tapwell – NFC + Apple Wallet loyalty (prototype)
 
-A digital stamp card for local shops. A customer taps their phone on a stand
-at the counter (or scans a QR code), joins in a few seconds, and collects
-stamps toward a reward. Staff give rewards from a phone or tablet. The owner
-sees simple numbers: who joined, who came back.
+Tapwell is a tap-to-join, tap-to-stamp loyalty card for local cafes and shops.
+A guest taps their iPhone on a countertop NFC stand to add a punch card to
+Apple Wallet (no app), taps again at checkout to collect stamps, and gets a
+lock-screen reminder when they walk past the shop later.
 
-**This is a demo.** The data is made up, logins are simple PINs, and the card
-lives on a web page instead of Apple/Google Wallet. It is for showing shops
-and for learning, not for real customers yet.
+**This is a prototype with made-up data.** "Tapwell" is a working name.
 
-English and Vietnamese: tap the 🌐 button at the top of any screen.
+## The interactive prototype (`/`)
+
+The home page is one React app with a floating switcher at the top:
+
+1. **Website**: the Tapwell marketing site (hero phone, floating moments,
+   "Tap. Stamp. Return." steps, pricing, FAQ).
+2. **Merchant**: the dashboard for a sample cafe, *Matcha & Crumb*: KPIs,
+   customer lifecycle board, locations, search, sort, filters, Issue Pass.
+3. **Customer**: an iPhone simulator for the regular *Maya Chen* (7/8 stamps):
+   simulate an NFC tap, unlock and redeem the reward, simulate walking past
+   the cafe to get a lock-screen banner, tap the banner to open the pass.
+
+The three views share one state: a tap in the simulator updates the
+dashboard's taps chart, revenue and Maya's card; "Trigger Geofence Nudge" on
+Maya's dark card in the dashboard jumps to her lock screen with the alert.
+The refresh button on the switcher resets everything. Nothing is saved on a
+server. Code: `src/prototype/`.
+
+## Working flows (`/flows`)
+
+The earlier working demo is still here for testing with a real phone and NFC
+sticker: join page, tap link, staff screen and owner page.
 
 ## What's inside
 
 | Screen | Address | Who uses it |
 |---|---|---|
-| Demo home | `/` | You, to jump to each screen |
+| Prototype | `/` | You, to show shops the product |
+| Flows home | `/flows` | You, to jump to each working screen |
 | Join page | `/s/lotus-nails` | Customer, from the QR poster |
 | NFC tap | `/tap/lotus-nails` | The link written on the NFC sticker. New phone → join page. Member → adds a stamp |
 | Stamp card | `/card/<card id>` | Customer. Shows stamps, a QR code and a member code |
@@ -51,8 +71,8 @@ Find your computer's local address (like `192.168.1.20`) and open
 screen only works on `https://` or `localhost`, so test scanning after you
 deploy (below), or type the member code instead.
 
-Reset the demo data any time with the "Reset demo data" button on the home
-page, or:
+Reset the demo data any time with the "Reset demo data" button on the flows
+page (`/flows`), or:
 ```
 npm run seed
 ```
@@ -84,17 +104,20 @@ the first time it opens the join page, after that it adds a stamp.
 
 ```
 src/app/            the screens (each folder is a web address)
-  page.tsx          demo home
+  page.tsx          the interactive prototype (see src/prototype/)
+  flows/            home for the working flows below
   s/[shop]/         join page
   tap/[shop]/       NFC tap handler
   card/[cardId]/    customer's stamp card
   staff/[shop]/     staff screen (+ c/[cardId] for one customer)
   owner/[shop]/     owner dashboard
   api/wallet/apple/ Apple Wallet pass (placeholder)
+src/prototype/      the 3-view prototype: store.tsx (shared state), Marketing,
+                    Dashboard, Customer, phone.tsx (iPhone, pass, lock screen)
 src/lib/
   db.ts             saving and reading data (JSON file for now)
   seed-data.ts      the made-up demo shops and customers
-  i18n.ts           every word on screen in English + Vietnamese
+  i18n.ts           every word on the working-flow screens
   actions.ts        what each button does
   auth.ts           PIN login
   nfc.ts            NFC tap checking (placeholder for NTAG 424 DNA)

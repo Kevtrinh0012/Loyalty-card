@@ -18,7 +18,7 @@ export default async function OwnerPage(props: PageProps<"/owner/[shop]">) {
   const { error } = await props.searchParams;
   const shop = getShop(slug);
   if (!shop) notFound();
-  const { lang, t } = await getDict();
+  const { t } = await getDict();
 
   if (!(await isSignedIn("owner", slug))) {
     return (
@@ -38,7 +38,7 @@ export default async function OwnerPage(props: PageProps<"/owner/[shop]">) {
   }
 
   const s = getShopStats(slug);
-  const locale = lang === "vi" ? "vi-VN" : "en-US";
+  const locale = "en-US";
   const maxDay = Math.max(1, ...s.perDay.map((d) => d.stamps + d.joins));
 
   const h = await headers();

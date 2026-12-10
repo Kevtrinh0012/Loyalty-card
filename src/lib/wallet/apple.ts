@@ -28,7 +28,7 @@ export function applePassJson(shop: Shop, customer: Customer, baseUrl: string) {
     labelColor: "#ffffffcc",
     storeCard: {
       primaryFields: [{ key: "stamps", label: "STAMPS", value: `${customer.stamps} / ${shop.stampsNeeded}` }],
-      secondaryFields: [{ key: "reward", label: "REWARD", value: shop.rewardEn }],
+      secondaryFields: [{ key: "reward", label: "REWARD", value: shop.reward }],
       auxiliaryFields: [{ key: "name", label: "MEMBER", value: customer.name }],
       backFields: [
         { key: "code", label: "Member code", value: customer.memberCode },

@@ -1,7 +1,8 @@
 "use client";
-/** Shared phone pieces: the iPhone frame, the Wallet pass, and the lock screen. */
-import type { ReactNode } from "react";
-import { Cup, Lock, Matcha, Nfc, Sparkle, Wallet } from "./icons";
+/** Shared phone pieces: the iPhone frame and the Apple Wallet pass. */
+import { useMemo, type ReactNode } from "react";
+import QRCode from "qrcode";
+import { Cup, Matcha, Sparkle } from "./icons";
 import { REWARD_NAME, SHOP_NAME, STAMPS_NEEDED } from "./store";
 
 export function IPhone({ children, className = "", dark = false }: { children: ReactNode; className?: string; dark?: boolean }) {
@@ -57,26 +58,47 @@ export function ShopMark({ size = 30 }: { size?: number }) {
   );
 }
 
+/** A real, scannable QR code drawn as SVG squares. */
+export function QrCode({ value, size = 120, className = "" }: { value: string; size?: number; className?: string }) {
+  const { n, cells } = useMemo(() => {
+    const qr = QRCode.create(value, { errorCorrectionLevel: "M" });
+    const n = qr.modules.size;
+    const cells: [number, number][] = [];
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.modules.data[y * n + x]) cells.push([x, y]);
+    return { n, cells };
+  }, [value]);
+  return (
+    <svg className={className} width={size} height={size} viewBox={`-1 -1 ${n + 2} ${n + 2}`} shapeRendering="crispEdges" role="img" aria-label={`QR code ${value}`}>
+      <rect x={-1} y={-1} width={n + 2} height={n + 2} fill="#fff" />
+      <path d={cells.map(([x, y]) => `M${x} ${y}h1v1h-1z`).join("")} fill="#1C1917" />
+    </svg>
+  );
+}
+
 /**
- * The Apple Wallet store card for Matcha & Crumb.
- * `tapCount` changes on each stamp so the newest stamp animates in.
+ * The Matcha & Crumb store card, laid out like a real Apple Wallet pass:
+ * header field, strip with the 8 stamps, secondary fields, and the barcode
+ * (a QR code holding the pass serial number) that staff scan at checkout.
+ * `scanCount` changes on each stamp so the newest stamp animates in.
  */
 export function WalletPass({
   stamps,
-  tapCount = 0,
-  highlight = 0,
+  scanCount = 0,
   memberName = "Maya Chen",
   passId = "MC-7F21-0842",
+  scanning = false,
+  compact = false,
 }: {
   stamps: number;
-  tapCount?: number;
-  highlight?: number;
+  scanCount?: number;
   memberName?: string;
   passId?: string;
+  scanning?: boolean;
+  compact?: boolean;
 }) {
   const full = stamps >= STAMPS_NEEDED;
   return (
-    <div key={`hl-${highlight}`} className={`tw-pass ${full ? "is-full" : ""} ${highlight ? "is-highlight" : ""}`}>
+    <div className={`tw-pass ${full ? "is-full" : ""} ${compact ? "is-compact" : ""}`}>
       <div className="tw-pass-sheen" aria-hidden />
       <div className="tw-pass-top">
         <div className="tw-pass-brand">
@@ -85,7 +107,7 @@ export function WalletPass({
         </div>
         <div className="tw-pass-field tw-right">
           <span className="tw-pass-label">STAMPS</span>
-          <span className="tw-pass-value tw-gold-text">
+          <span className="tw-pass-value tw-gold-text" key={`v-${scanCount}`}>
             {Math.min(stamps, STAMPS_NEEDED)}/{STAMPS_NEEDED}
           </span>
         </div>
@@ -93,7 +115,7 @@ export function WalletPass({
 
       <div className="tw-pass-strip">
         {full ? (
-          <div className="tw-pass-reward" key={`full-${tapCount}`}>
+          <div className="tw-pass-reward" key={`full-${scanCount}`}>
             <Sparkle size={22} />
             <div>
               <div className="tw-pass-reward-kicker">Reward unlocked</div>
@@ -104,11 +126,11 @@ export function WalletPass({
         <div className={`tw-stamp-grid ${full ? "is-dim" : ""}`}>
           {Array.from({ length: STAMPS_NEEDED }, (_, i) => {
             const filled = i < stamps;
-            const isNew = filled && i === stamps - 1 && tapCount > 0;
+            const isNew = filled && i === stamps - 1 && scanCount > 0;
             const Icon = i % 2 === 0 ? Matcha : Cup;
             return (
               <span
-                key={isNew ? `new-${tapCount}` : i}
+                key={isNew ? `new-${scanCount}` : i}
                 className={`tw-stamp ${filled ? "is-filled" : ""} ${isNew ? "is-new" : ""} ${i === STAMPS_NEEDED - 1 ? "is-last" : ""}`}
               >
                 {filled ? <Icon size={19} /> : i === STAMPS_NEEDED - 1 ? <Sparkle size={15} /> : <span className="tw-stamp-num">{i + 1}</span>}
@@ -129,84 +151,15 @@ export function WalletPass({
         </div>
       </div>
 
-      <div className="tw-pass-bottom">
-        <span className="tw-pass-id">{passId}</span>
-        <span className="tw-pass-nfc" title="NFC enabled">
-          <Nfc size={22} />
-        </span>
-      </div>
-    </div>
-  );
-}
-
-export function bannerText(stamps: number): string {
-  if (stamps >= STAMPS_NEEDED) return `${SHOP_NAME} is nearby — your ${REWARD_NAME} is ready. Tap to open your pass.`;
-  const left = STAMPS_NEEDED - stamps;
-  if (left === 1) return `${SHOP_NAME} is nearby — Tap to open your punch card for your final stamp!`;
-  return `${SHOP_NAME} is nearby — ${left} stamps to your ${REWARD_NAME}. Tap to open your punch card.`;
-}
-
-export function LockScreen({
-  banner,
-  stamps,
-  onOpen,
-  onDismiss,
-  footer,
-}: {
-  banner: boolean;
-  stamps: number;
-  onOpen: () => void;
-  onDismiss?: () => void;
-  footer?: ReactNode;
-}) {
-  return (
-    <div className="tw-lock">
-      <div className="tw-lock-top">
-        <Lock size={16} />
-        <div className="tw-lock-date">Thursday, December 10</div>
-        <div className="tw-lock-time">9:41</div>
-      </div>
-
-      <div className="tw-lock-stack">
-        {banner ? (
-          <button type="button" className="tw-ios-banner" onClick={onOpen}>
-            <span className="tw-ios-banner-icon" aria-hidden>
-              <Wallet size={18} />
-            </span>
-            <span className="tw-ios-banner-body">
-              <span className="tw-ios-banner-head">
-                <strong>{SHOP_NAME}</strong>
-                <span>now</span>
-              </span>
-              <span className="tw-ios-banner-text">{bannerText(stamps)}</span>
-            </span>
-          </button>
-        ) : (
-          <div className="tw-lock-empty">No new notifications</div>
-        )}
-        {banner && onDismiss ? (
-          <button type="button" className="tw-lock-clear" onClick={onDismiss}>
-            Clear
-          </button>
-        ) : null}
-      </div>
-
-      {footer}
-
-      <div className="tw-lock-bottom" aria-hidden>
-        <span className="tw-lock-round">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-            <path d="M9 2h6l-1 6h3l-6 14 1-9H8Z" />
-          </svg>
-        </span>
-        <span className="tw-lock-round">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-            <rect x="3" y="7" width="18" height="13" rx="3" />
-            <circle cx="12" cy="13.5" r="3.5" />
-            <path d="M8.5 7 10 4h4l1.5 3" />
-          </svg>
-        </span>
-      </div>
+      {compact ? null : (
+        <div className="tw-pass-barcode">
+          <div className={`tw-pass-qr ${scanning ? "is-scanning" : ""}`}>
+            <QrCode value={passId} size={112} />
+            {scanning ? <span className="tw-scan-line" aria-hidden /> : null}
+          </div>
+          <span className="tw-pass-id">{passId}</span>
+        </div>
+      )}
     </div>
   );
 }

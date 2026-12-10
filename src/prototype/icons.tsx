@@ -209,3 +209,40 @@ export const Leaf = (p: P) => (
     <path d="M5 19 13 11" />
   </svg>
 );
+export const Qr = (p: P) => (
+  <svg {...base(p)}>
+    <rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.5" />
+    <rect x="14" y="3.5" width="6.5" height="6.5" rx="1.5" />
+    <rect x="3.5" y="14" width="6.5" height="6.5" rx="1.5" />
+    <path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 18.5v2M18.5 14h2" />
+  </svg>
+);
+export const Scan = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" />
+    <path d="M4 12h16" />
+  </svg>
+);
+export const Card = (p: P) => (
+  <svg {...base(p)}>
+    <rect x="2.5" y="5" width="19" height="14" rx="3" />
+    <path d="M2.5 10h19M6.5 15h4" />
+  </svg>
+);
+export const Info = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 11v5M12 8h.01" />
+  </svg>
+);
+export const ArrowLeft = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M19 12H5" />
+    <path d="m11 6-6 6 6 6" />
+  </svg>
+);
+export const Minus = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M5 12h14" />
+  </svg>
+);

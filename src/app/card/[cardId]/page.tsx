@@ -6,7 +6,6 @@ import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import Header from "@/components/Header";
 import { getCustomer, getShop } from "@/lib/db";
-import { BRAND_NAME } from "@/lib/config";
 import { fill, getDict } from "@/lib/i18n";
 
 export default async function CardPage(props: PageProps<"/card/[cardId]">) {
@@ -22,9 +21,6 @@ export default async function CardPage(props: PageProps<"/card/[cardId]">) {
 
   let notice: { kind: "ok" | "warn"; text: string } | null = null;
   if (sp.welcome) notice = { kind: "ok", text: fill(t.joinGift, { n: shop.welcomeStamps }) };
-  if (sp.tap === "stamped") notice = { kind: "ok", text: t.stampAdded };
-  if (sp.tap === "cooldown") notice = { kind: "warn", text: fill(t.cooldown, { n: String(sp.min ?? "") }) };
-  if (sp.tap === "full") notice = { kind: "warn", text: t.cardFull };
 
   return (
     <>
@@ -74,7 +70,7 @@ export default async function CardPage(props: PageProps<"/card/[cardId]">) {
           <p className="small muted">{t.walletSoon}</p>
         </div>
 
-        <p className="small muted center">{fill(t.tapHint, { brand: BRAND_NAME })}</p>
+        <p className="small muted center">{t.tapHint}</p>
         {customer.rewardsRedeemed > 0 && (
           <p className="small muted center">{fill(t.rewardsSoFar, { n: customer.rewardsRedeemed })}</p>
         )}

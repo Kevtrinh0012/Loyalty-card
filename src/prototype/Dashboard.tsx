@@ -1,40 +1,21 @@
 "use client";
 import { useMemo, useState, type FormEvent } from "react";
 import { BRAND_NAME } from "@/lib/config";
-import {
-  Arrow,
-  Clock,
-  Close,
-  Filter,
-  Gear,
-  Grid,
-  Matcha,
-  More,
-  Nfc,
-  Pin,
-  Plus,
-  Radar,
-  Search,
-  Sort,
-  Sparkle,
-  Store,
-  Users,
-  Wallet,
-} from "./icons";
-import { LOCATIONS, STAMPS_NEEDED, useStore, type Column, type Customer, type Location } from "./store";
+import { Arrow, Clock, Close, Filter, Gear, Grid, Info, Matcha, More, Pin, Plus, Qr, Search, Sort, Sparkle, Store, Users, Wallet } from "./icons";
+import { AVG_TICKET, LOCATIONS, STAMPS_NEEDED, useStore, type Column, type Customer, type Location } from "./store";
 
 const NAV = [
   { key: "Dashboard", icon: Grid },
   { key: "Wallet Passes", icon: Wallet },
-  { key: "NFC Readers & Tags", icon: Nfc },
-  { key: "Geofence Campaigns", icon: Radar },
+  { key: "QR Codes & Stands", icon: Qr },
   { key: "Customers", icon: Users },
+  { key: "Rewards", icon: Sparkle },
   { key: "Settings", icon: Gear },
 ] as const;
 
 const COLUMNS: { key: Column; title: string }[] = [
-  { key: "new", title: "New NFC Taps" },
-  { key: "active", title: "Active Stampers" },
+  { key: "new", title: "New Passes" },
+  { key: "active", title: "Collecting Stamps" },
   { key: "oneAway", title: "1 Stamp Away" },
   { key: "redeemed", title: "Reward Redeemed" },
 ];
@@ -45,12 +26,11 @@ const STAFF = [
   { initials: "AL", name: "Ava L.", role: "Barista", tone: "#78716C" },
 ];
 
-const SORTS = ["Last tap", "Most stamps", "Name"] as const;
+const SORTS = ["Last scan", "Most stamps", "Name"] as const;
 type SortKey = (typeof SORTS)[number];
 
-const DRINKS = ["Ceremonial Matcha Latte", "Oat Cortado", "Iced Hojicha Latte", "Flat White", "Yuzu Matcha Tonic"];
-
-function initials(name: string) {
+function initials(name: string | null) {
+  if (!name) return "#";
   return name
     .split(" ")
     .map((p) => p[0])
@@ -60,11 +40,12 @@ function initials(name: string) {
 }
 
 export default function Dashboard() {
-  const { state, nudge, issuePass } = useStore();
+  const { state, setView, issuePass } = useStore();
+  const [explainOpen, setExplainOpen] = useState(true);
   const [nav, setNav] = useState<string>("Dashboard");
   const [location, setLocation] = useState<Location | "All locations">("All locations");
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<SortKey>("Last tap");
+  const [sort, setSort] = useState<SortKey>("Last scan");
   const [sortOpen, setSortOpen] = useState(false);
   const [rewardOnly, setRewardOnly] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -75,13 +56,13 @@ export default function Dashboard() {
     let list = state.customers.filter(
       (c) =>
         (location === "All locations" || c.location === location) &&
-        (!q || c.name.toLowerCase().includes(q) || c.drink.toLowerCase().includes(q) || c.passId.toLowerCase().includes(q)) &&
+        (!q || (c.name ?? "anonymous").toLowerCase().includes(q) || c.passId.toLowerCase().includes(q)) &&
         (!rewardOnly || c.stamps >= STAMPS_NEEDED - 1),
     );
-    if (sort === "Name") list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+    if (sort === "Name") list = [...list].sort((a, b) => (a.name ?? "~").localeCompare(b.name ?? "~"));
     if (sort === "Most stamps") list = [...list].sort((a, b) => b.stamps - a.stamps);
-    // keep the hero card first in its column for "Last tap": it is the one being demoed
-    if (sort === "Last tap") list = [...list].sort((a, b) => Number(!!b.hero) - Number(!!a.hero));
+    // keep the hero card first in its column for "Last scan": it is the one being demoed
+    if (sort === "Last scan") list = [...list].sort((a, b) => Number(!!b.hero) - Number(!!a.hero));
     return list;
   }, [state.customers, location, query, sort, rewardOnly]);
 
@@ -92,7 +73,7 @@ export default function Dashboard() {
       <aside className="tw-side">
         <div className="tw-side-logo">
           <span className="tw-logo-dot">
-            <Nfc size={14} />
+            <Qr size={14} />
           </span>
           {BRAND_NAME}
         </div>
@@ -179,7 +160,7 @@ export default function Dashboard() {
                 <div className="tw-band-tools">
                   <label className="tw-search">
                     <Search size={16} />
-                    <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search guests, drinks, pass IDs" />
+                    <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search guests or pass IDs" />
                   </label>
                   <div className="tw-menu-wrap">
                     <button className="tw-pill tw-pill-light" onClick={() => (setSortOpen(!sortOpen), setFiltersOpen(false))}>
@@ -218,6 +199,9 @@ export default function Dashboard() {
                       </div>
                     ) : null}
                   </div>
+                  <button className={`tw-pill tw-pill-light ${explainOpen ? "is-active" : ""}`} onClick={() => setExplainOpen(!explainOpen)}>
+                    <Info size={15} /> How we track this
+                  </button>
                   <button className="tw-pill tw-pill-dark" onClick={() => setIssueOpen(true)}>
                     <Plus size={15} /> Issue Pass
                   </button>
@@ -231,16 +215,25 @@ export default function Dashboard() {
               ) : null}
 
               <div className="tw-kpis">
-                <TapsWidget taps={state.weekTaps} stamps={state.weekStamps} />
+                <ScansWidget joins={state.weekJoins} stamps={state.weekStamps} />
                 <GaugeWidget value={state.repeatRate} />
-                <NumberWidget label="Active Apple Wallet Passes" value={state.activePasses.toLocaleString("en-US")} delta="+46 this week" />
                 <NumberWidget
-                  label="Attributed Revenue"
-                  value={`$${Math.round(state.revenue).toLocaleString("en-US")}`}
-                  delta="+12.4% vs last month"
+                  label="Passes in Apple Wallet"
+                  value={state.passesInWallet.toLocaleString("en-US")}
+                  delta={`+${state.passesAdded7d} added`}
+                  note={`${state.passesRemoved7d} removed this week`}
+                />
+                <NumberWidget
+                  label="Est. Repeat Revenue · 30 days"
+                  value={`$${Math.round(state.repeatVisits30d * AVG_TICKET).toLocaleString("en-US")}`}
+                  delta="Estimate"
+                  note={`${state.repeatVisits30d.toLocaleString("en-US")} repeat visits × $${AVG_TICKET.toFixed(2)} avg ticket`}
+                  muted
                 />
               </div>
             </section>
+
+            {explainOpen ? <TrackingExplainer onClose={() => setExplainOpen(false)} /> : null}
 
             <section className="tw-board">
               {COLUMNS.map((col) => {
@@ -257,7 +250,7 @@ export default function Dashboard() {
                       </button>
                     </div>
                     <div className="tw-col-body">
-                      {cards.map((c) => (c.hero ? <HeroCard key={c.id} c={c} onNudge={nudge} /> : <CustomerCard key={c.id} c={c} />))}
+                      {cards.map((c) => (c.hero ? <HeroCard key={c.id} c={c} onView={() => setView("customer")} /> : <CustomerCard key={c.id} c={c} />))}
                       {cards.length === 0 ? <div className="tw-col-empty">No guests match</div> : null}
                       {more > 0 ? <div className="tw-col-more">+{more} more guests</div> : null}
                     </div>
@@ -272,8 +265,8 @@ export default function Dashboard() {
       {issueOpen ? (
         <IssueDialog
           onClose={() => setIssueOpen(false)}
-          onIssue={(name, drink, loc) => {
-            issuePass(name, drink, loc);
+          onIssue={(name, loc) => {
+            issuePass(name, loc);
             setIssueOpen(false);
           }}
         />
@@ -296,16 +289,13 @@ function CustomerCard({ c }: { c: Customer }) {
   return (
     <article className="tw-ccard">
       <div className="tw-ccard-top">
-        <span className="tw-avatar tw-avatar-sm">{initials(c.name)}</span>
+        <span className={`tw-avatar tw-avatar-sm ${c.name ? "" : "is-anon"}`}>{initials(c.name)}</span>
         <div className="tw-ccard-name">
-          <strong>{c.name}</strong>
-          <span>{c.drink}</span>
+          <strong>{c.name ?? "Anonymous pass"}</strong>
+          <span>
+            {c.visits} visit{c.visits === 1 ? "" : "s"} · {c.lastScan}
+          </span>
         </div>
-      </div>
-      <div className="tw-ccard-meta">
-        <span>
-          <Clock size={13} /> {c.lastTap}
-        </span>
       </div>
       <div className="tw-ccard-foot">
         <StampDots stamps={c.stamps} />
@@ -318,23 +308,23 @@ function CustomerCard({ c }: { c: Customer }) {
   );
 }
 
-function HeroCard({ c, onNudge }: { c: Customer; onNudge: () => void }) {
+function HeroCard({ c, onView }: { c: Customer; onView: () => void }) {
   return (
     <article className="tw-ccard tw-ccard-hero">
       <div className="tw-ccard-top">
         <span className="tw-avatar tw-avatar-sm tw-avatar-gold">{initials(c.name)}</span>
         <div className="tw-ccard-name">
           <strong>{c.name}</strong>
-          <span>{c.drink}</span>
+          <span>{c.visits} visits</span>
         </div>
-        {c.rewardReady ? <span className="tw-badge-gold">Reward ready</span> : <span className="tw-badge-regular">Regular</span>}
+        {c.rewardReady ? <span className="tw-badge-gold">Reward ready</span> : null}
       </div>
       <div className="tw-ccard-meta">
         <span>
           <Pin size={13} /> {c.location}
         </span>
         <span>
-          <Clock size={13} /> {c.lastTap}
+          <Clock size={13} /> {c.lastScan}
         </span>
       </div>
       <div className="tw-ccard-foot">
@@ -344,33 +334,28 @@ function HeroCard({ c, onNudge }: { c: Customer; onNudge: () => void }) {
         </span>
       </div>
       <div className="tw-ccard-id">Pass ID · {c.passId}</div>
-      <button className="tw-nudge-btn" onClick={onNudge}>
-        <Radar size={15} /> Trigger Geofence Nudge
+      <button className="tw-nudge-btn" onClick={onView}>
+        <Wallet size={15} /> View Wallet pass
       </button>
     </article>
   );
 }
 
-function TapsWidget({ taps, stamps }: { taps: number[]; stamps: number[] }) {
-  const max = Math.max(...taps) * 1.1;
+function ScansWidget({ joins, stamps }: { joins: number[]; stamps: number[] }) {
+  const max = Math.max(...stamps.map((s, i) => s + joins[i])) * 1.05;
   const days = ["Mon", "Tue", "Wed", "Thu", "Fri"];
-  const total = taps.reduce((a, b) => a + b, 0);
+  const total = joins.reduce((a, b) => a + b, 0) + stamps.reduce((a, b) => a + b, 0);
   return (
     <div className="tw-kpi">
       <div className="tw-kpi-head">
-        <span>Weekly NFC Taps &amp; Stamps</span>
-        <span className="tw-kpi-arrow">
-          <Arrow size={14} />
-        </span>
+        <span>QR Code Scans · this week</span>
       </div>
-      <div className="tw-kpi-big">
-        {total.toLocaleString("en-US")} <small>taps</small>
-      </div>
-      <div className="tw-bars" role="img" aria-label={`Taps per day: ${days.map((d, i) => `${d} ${taps[i]}`).join(", ")}`}>
+      <div className="tw-kpi-huge">{total.toLocaleString("en-US")}</div>
+      <div className="tw-bars" role="img" aria-label={`Scans per day: ${days.map((d, i) => `${d} ${joins[i]} joins, ${stamps[i]} stamps`).join("; ")}`}>
         {days.map((d, i) => (
           <div key={d} className="tw-bar-col">
             <div className="tw-bar-pair">
-              <span className="tw-bar tw-bar-striped" style={{ height: `${(taps[i] / max) * 100}%` }} title={`${taps[i]} taps`} />
+              <span className="tw-bar tw-bar-striped" style={{ height: `${Math.max(6, (joins[i] / max) * 100 * 4)}%` }} title={`${joins[i]} new passes`} />
               <span className={`tw-bar tw-bar-solid ${i === 4 ? "is-today" : ""}`} style={{ height: `${(stamps[i] / max) * 100}%` }} title={`${stamps[i]} stamps`} />
             </div>
             <span className="tw-bar-label">{d}</span>
@@ -379,10 +364,10 @@ function TapsWidget({ taps, stamps }: { taps: number[]; stamps: number[] }) {
       </div>
       <div className="tw-legend">
         <span>
-          <i className="tw-legend-striped" /> Taps
+          <i className="tw-legend-striped" /> Counter QR: joined
         </span>
         <span>
-          <i className="tw-legend-solid" /> Stamps
+          <i className="tw-legend-solid" /> Checkout: stamped
         </span>
       </div>
     </div>
@@ -397,16 +382,13 @@ function GaugeWidget({ value }: { value: number }) {
   return (
     <div className="tw-kpi">
       <div className="tw-kpi-head">
-        <span>Repeat Visit Rate</span>
-        <span className="tw-kpi-arrow">
-          <Arrow size={14} />
-        </span>
+        <span>Repeat Customers</span>
       </div>
-      <svg viewBox="0 0 200 110" className="tw-gauge" role="img" aria-label={`${value}% repeat customers`}>
+      <svg viewBox="0 0 200 104" className="tw-gauge" role="img" aria-label={`${value}% of passes came back`}>
         {Array.from({ length: ticks + 1 }, (_, i) => {
           const a = Math.PI - (i / ticks) * Math.PI;
-          const r1 = 70;
-          const r2 = i % 6 === 0 ? 88 : 84;
+          const r1 = 72;
+          const r2 = i % 6 === 0 ? 92 : 87;
           return (
             <line
               key={i}
@@ -414,24 +396,22 @@ function GaugeWidget({ value }: { value: number }) {
               y1={cy - r1 * Math.sin(a)}
               x2={cx + r2 * Math.cos(a)}
               y2={cy - r2 * Math.sin(a)}
-              stroke={i <= on ? (i === on ? "#B59463" : "#1C1917") : "#D9D2C6"}
+              stroke={i <= on ? (i === on ? "#B59463" : "#1C1917") : "#E2DCD1"}
               strokeWidth={i === on ? 3.2 : 2.2}
               strokeLinecap="round"
             />
           );
         })}
-        <text x={cx} y={cy - 14} textAnchor="middle" className="tw-gauge-num">
+        <text x={cx} y={cy - 8} textAnchor="middle" className="tw-gauge-num">
           {value}%
         </text>
-        <text x={cx} y={cy + 4} textAnchor="middle" className="tw-gauge-label">
-          Repeat Customers
-        </text>
       </svg>
+      <div className="tw-kpi-note">Passes with 2+ visits in 30 days</div>
     </div>
   );
 }
 
-function NumberWidget({ label, value, delta }: { label: string; value: string; delta: string }) {
+function NumberWidget({ label, value, delta, note, muted = false }: { label: string; value: string; delta: string; note: string; muted?: boolean }) {
   return (
     <div className="tw-kpi tw-kpi-number">
       <div className="tw-kpi-head">
@@ -443,20 +423,83 @@ function NumberWidget({ label, value, delta }: { label: string; value: string; d
       <div className="tw-kpi-huge" key={value}>
         {value}
       </div>
-      <div className="tw-delta">
-        <Arrow size={12} /> {delta}
+      <div className="tw-kpi-foot">
+        <span className={`tw-delta ${muted ? "is-muted" : ""}`}>{delta}</span>
+        <span className="tw-kpi-note">{note}</span>
       </div>
     </div>
   );
 }
 
-function IssueDialog({ onClose, onIssue }: { onClose: () => void; onIssue: (name: string, drink: string, loc: Location) => void }) {
+const TRACKING = [
+  {
+    title: "Stamps & repeat visits",
+    yes: [
+      "Every pass has its own serial number (its QR code). Each checkout scan adds a stamp to that serial, with time and location.",
+      "Repeat visits = scans per pass over time.",
+    ],
+    no: ["Who the guest is, unless they type a name or email on the join page before adding the pass. Otherwise the pass stays anonymous."],
+  },
+  {
+    title: "Passes in Apple Wallet",
+    yes: [
+      "When a pass is added, the iPhone registers it with our server. When it is deleted, the iPhone unregisters it. That gives a near-exact live count.",
+    ],
+    no: [
+      "Guests who turn off automatic updates for the pass also unregister, so they look removed.",
+      "Whether or when someone opens the pass. Apple shares no view data.",
+    ],
+  },
+  {
+    title: "Revenue",
+    yes: ["QR only: an estimate, repeat visits × your average ticket (you set it in Settings)."],
+    no: ["What each guest actually spent. That needs a POS connection (Square, Clover, Toast) that links the scan to the sale."],
+  },
+];
+
+function TrackingExplainer({ onClose }: { onClose: () => void }) {
+  return (
+    <section className="tw-explain">
+      <div className="tw-explain-head">
+        <div>
+          <h2>What these numbers can really track</h2>
+          <p>The punch card lives in Apple Wallet, with no app of ours on the guest&rsquo;s phone. Here&rsquo;s what that allows.</p>
+        </div>
+        <button className="tw-icon-btn" onClick={onClose} aria-label="Hide">
+          <Close size={16} />
+        </button>
+      </div>
+      <div className="tw-explain-grid">
+        {TRACKING.map((t) => (
+          <div key={t.title} className="tw-explain-card">
+            <h3>{t.title}</h3>
+            <ul>
+              {t.yes.map((y) => (
+                <li key={y} className="is-yes">
+                  <span>✓</span>
+                  {y}
+                </li>
+              ))}
+              {t.no.map((n) => (
+                <li key={n} className="is-no">
+                  <span>–</span>
+                  {n}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function IssueDialog({ onClose, onIssue }: { onClose: () => void; onIssue: (name: string | null, loc: Location) => void }) {
   const [name, setName] = useState("");
-  const [drink, setDrink] = useState(DRINKS[0]);
   const [loc, setLoc] = useState<Location>(LOCATIONS[0]);
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (name.trim()) onIssue(name.trim().slice(0, 40), drink, loc);
+    onIssue(name.trim().slice(0, 40) || null, loc);
   };
   return (
     <div className="tw-modal-bg" onClick={onClose}>
@@ -467,18 +510,12 @@ function IssueDialog({ onClose, onIssue }: { onClose: () => void; onIssue: (name
             <Close size={16} />
           </button>
         </div>
-        <p className="tw-modal-sub">Sends an Apple Wallet punch card with a welcome stamp. In this prototype the guest appears under New NFC Taps.</p>
+        <p className="tw-modal-sub">
+          Guests usually add a pass themselves by scanning the counter QR code. This simulates one. Leave the name empty for an anonymous pass.
+        </p>
         <label>
-          Guest name
+          Guest name (optional)
           <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Olivia Park" />
-        </label>
-        <label>
-          Favorite drink
-          <select value={drink} onChange={(e) => setDrink(e.target.value)}>
-            {DRINKS.map((d) => (
-              <option key={d}>{d}</option>
-            ))}
-          </select>
         </label>
         <label>
           Location
@@ -488,7 +525,7 @@ function IssueDialog({ onClose, onIssue }: { onClose: () => void; onIssue: (name
             ))}
           </select>
         </label>
-        <button className="tw-pill tw-pill-dark tw-pill-block" disabled={!name.trim()}>
+        <button className="tw-pill tw-pill-dark tw-pill-block">
           <Wallet size={15} /> Issue pass
         </button>
       </form>

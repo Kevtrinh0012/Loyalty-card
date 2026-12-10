@@ -7,8 +7,8 @@ const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-serif" });
 
 export const metadata: Metadata = {
-  title: `${BRAND_NAME} – NFC + Apple Wallet loyalty (prototype)`,
-  description: "Tap-to-join, tap-to-stamp loyalty cards that live in Apple Wallet. Interactive prototype.",
+  title: `${BRAND_NAME} – QR + Apple Wallet loyalty (prototype)`,
+  description: "Scan-to-join, scan-to-stamp loyalty cards that live in Apple Wallet. Interactive prototype.",
   robots: { index: false },
 };
 

@@ -1,76 +1,89 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BRAND_NAME } from "@/lib/config";
-import { Bell, Check, Clock, Lock, Nfc, Pin, Radar, Refresh, Sparkle, User, Wallet } from "./icons";
-import { IPhone, LockScreen, WalletPass } from "./phone";
-import { REWARD_NAME, STAMPS_NEEDED, useStore, type PhoneScreen } from "./store";
+import { Check, Refresh, Scan, Sparkle } from "./icons";
+import { IPhone, ShopMark, WalletPass } from "./phone";
+import { REWARD_NAME, SHOP_NAME, STAMPS_NEEDED, useStore } from "./store";
 
-const DOCK: { key: PhoneScreen; label: string; icon: typeof Wallet }[] = [
-  { key: "wallet", label: "Pass", icon: Wallet },
-  { key: "lock", label: "Lock screen", icon: Lock },
-  { key: "activity", label: "Activity", icon: Clock },
-  { key: "profile", label: "Profile", icon: User },
-];
-
+/**
+ * The customer's side: no app of ours, just the native Apple Wallet app with
+ * the Matcha & Crumb pass open. Controls beside the phone stand in for the
+ * cashier scanning the pass and confirming the reward.
+ */
 export default function Customer() {
-  const { state, tap, redeem, walkPast, openFromBanner, dismissBanner, setPhoneScreen, setView, reset } = useStore();
-  const [ripple, setRipple] = useState(0);
-  const [notifs, setNotifs] = useState(true);
-  const [nearby, setNearby] = useState(true);
+  const { state, scan, redeem, setView, reset } = useStore();
+  const [scanning, setScanning] = useState(false);
+  const [details, setDetails] = useState(false);
+  const [updated, setUpdated] = useState<string | null>(null);
+  const [autoUpdates, setAutoUpdates] = useState(true);
+  const [notifications, setNotifications] = useState(true);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const full = state.stamps >= STAMPS_NEEDED;
-  const screen = state.phoneScreen;
 
-  const doTap = () => {
-    if (screen !== "wallet") setPhoneScreen("wallet");
-    setRipple((r) => r + 1);
-    tap();
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
+
+  const doScan = () => {
+    if (full || scanning) return;
+    setDetails(false);
+    setScanning(true);
+    timer.current = setTimeout(() => {
+      setScanning(false);
+      scan();
+      setUpdated(state.stamps + 1 >= STAMPS_NEEDED ? "Reward unlocked" : "Stamp added");
+    }, 950);
+  };
+
+  const doRedeem = () => {
+    if (!full) return;
+    setDetails(false);
+    redeem();
+    setUpdated("Reward redeemed · card reset");
   };
 
   return (
     <div className="tw-sim">
       <section className="tw-sim-copy">
         <span className="tw-eyebrow">
-          <span className="tw-dot-live" /> Customer simulator
+          <span className="tw-dot-live" /> Customer view · Apple Wallet
         </span>
         <h1>
           Be the guest at <em>Matcha &amp; Crumb.</em>
         </h1>
         <p>
-          You&rsquo;re Maya, a regular with 7 of 8 stamps. Tap at the counter to earn the last one, or walk past the cafe and
-          watch Apple Wallet bring you back.
+          You&rsquo;re Maya, a regular with 7 of 8 stamps. There&rsquo;s no {BRAND_NAME} app: your punch card lives in Apple Wallet. At
+          checkout, the barista scans the QR code on it and the stamp appears on the pass.
         </p>
 
         <div className="tw-sim-panel">
-          <button className="tw-sim-action" onClick={doTap} disabled={full}>
+          <button className="tw-sim-action" onClick={doScan} disabled={full || scanning}>
             <span className="tw-sim-action-icon">
-              <Nfc size={20} />
+              <Scan size={20} />
             </span>
             <span>
-              <strong>Simulate Counter NFC Tap</strong>
-              <small>{full ? "Card full. Redeem the reward first." : "+1 stamp, updates the dashboard"}</small>
+              <strong>Simulate Checkout QR Scan (+1 Stamp)</strong>
+              <small>{full ? "Card is full. Redeem the reward first." : scanning ? "Scanning…" : "Staff scan the pass · updates the dashboard"}</small>
             </span>
           </button>
-          <button className="tw-sim-action" onClick={walkPast}>
-            <span className="tw-sim-action-icon">
-              <Radar size={20} />
-            </span>
-            <span>
-              <strong>Simulate Walking Past Cafe</strong>
-              <small>Lock-screen reminder from Apple Wallet</small>
-            </span>
-          </button>
-          <button className="tw-sim-action" onClick={redeem} disabled={!full}>
+          <button className="tw-sim-action" onClick={doRedeem} disabled={!full}>
             <span className="tw-sim-action-icon is-gold">
               <Sparkle size={20} />
             </span>
             <span>
-              <strong>Redeem {REWARD_NAME}</strong>
-              <small>{full ? "Staff confirms at the counter" : `Unlocks at ${STAMPS_NEEDED}/${STAMPS_NEEDED} stamps`}</small>
+              <strong>Redeem Reward</strong>
+              <small>{full ? `Staff confirm the ${REWARD_NAME}, card goes back to 0/${STAMPS_NEEDED}` : `Unlocks at ${STAMPS_NEEDED}/${STAMPS_NEEDED} stamps`}</small>
             </span>
           </button>
           <div className="tw-sim-links">
             <button onClick={() => setView("dashboard")}>See it in the merchant dashboard →</button>
-            <button onClick={reset}>
+            <button
+              onClick={() => {
+                reset();
+                setUpdated(null);
+                setDetails(false);
+              }}
+            >
               <Refresh size={14} /> Reset demo
             </button>
           </div>
@@ -79,141 +92,90 @@ export default function Customer() {
 
       <section className="tw-sim-phone-wrap">
         <div className="tw-sim-glow" aria-hidden />
-        <IPhone className="tw-sim-phone" dark={screen === "lock"}>
-          {screen === "lock" ? (
-            <LockScreen
-              banner={state.banner}
-              stamps={state.stamps}
-              onOpen={openFromBanner}
-              onDismiss={dismissBanner}
-              footer={
-                <button className="tw-lock-sim" onClick={walkPast}>
-                  <Pin size={15} /> Simulate Walking Past Cafe
-                </button>
-              }
-            />
-          ) : (
-            <div className="tw-app">
-              <div className="tw-app-head">
-                <div>
-                  <span className="tw-app-kicker">Good morning</span>
-                  <h2>Maya</h2>
-                </div>
-                <span className="tw-avatar tw-avatar-gold">MC</span>
-              </div>
-
-              <div className="tw-seg" role="tablist">
-                <button className={screen === "wallet" ? "is-on" : ""} onClick={() => setPhoneScreen("wallet")}>
-                  Wallet pass
-                </button>
-                <button onClick={() => setPhoneScreen("lock")}>Lock screen</button>
-              </div>
-
-              {screen === "wallet" ? (
-                <>
-                  <WalletPass stamps={state.stamps} tapCount={state.tapCount} highlight={state.passHighlight} />
-
-                  <div className="tw-bubble28 tw-tap-box">
-                    <button className={`tw-tap-btn ${full ? "is-done" : ""}`} onClick={full ? redeem : doTap}>
-                      <span className="tw-tap-btn-ripples" key={ripple} aria-hidden>
-                        {ripple > 0 ? (
-                          <>
-                            <span />
-                            <span />
-                            <span />
-                          </>
-                        ) : null}
-                      </span>
-                      <span className="tw-tap-btn-icon">{full ? <Sparkle size={18} /> : <Nfc size={18} />}</span>
-                      {full ? `Redeem ${REWARD_NAME}` : "Simulate Counter NFC Tap (+1 Stamp)"}
-                    </button>
-                    <div className={`tw-tap-status ${state.tapCount > 0 ? "is-ok" : ""}`}>
-                      {full ? (
-                        <>
-                          <Check size={14} /> Reward unlocked. Show this pass at the counter.
-                        </>
-                      ) : state.tapCount > 0 ? (
-                        <>
-                          <Check size={14} /> Verified tap · {STAMPS_NEEDED - state.stamps} to go
-                        </>
-                      ) : (
-                        <>
-                          <Nfc size={14} /> Hold near the {BRAND_NAME} stand
-                        </>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="tw-bubble-row">
-                    <div className="tw-bubble28 tw-mini">
-                      <span>Rewards earned</span>
-                      <strong>{state.rewardsEarned}</strong>
-                    </div>
-                    <div className="tw-bubble28 tw-mini">
-                      <span>Favorite</span>
-                      <strong className="tw-mini-text">Ceremonial Matcha</strong>
-                    </div>
-                  </div>
-                </>
-              ) : null}
-
-              {screen === "activity" ? (
-                <div className="tw-bubble28 tw-activity">
-                  <h3>Recent activity</h3>
-                  {state.activity.map((a) => (
-                    <div key={a.id} className="tw-activity-row">
-                      <span className={`tw-activity-icon is-${a.kind}`}>
-                        {a.kind === "tap" ? <Nfc size={14} /> : a.kind === "reward" ? <Sparkle size={14} /> : <Bell size={14} />}
-                      </span>
-                      <div>
-                        <strong>{a.title}</strong>
-                        <span>{a.detail}</span>
-                      </div>
-                      <time>{a.when.replace("Today, ", "")}</time>
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-
-              {screen === "profile" ? (
-                <div className="tw-profile">
-                  <div className="tw-bubble28">
-                    <div className="tw-profile-row">
-                      <span>Member since</span>
-                      <strong>Sep 2026</strong>
-                    </div>
-                    <div className="tw-profile-row">
-                      <span>Home cafe</span>
-                      <strong>Capitol Hill</strong>
-                    </div>
-                  </div>
-                  <div className="tw-bubble28">
-                    <div className="tw-profile-row">
-                      <span>Pass updates</span>
-                      <button className={`tw-switch ${notifs ? "is-on" : ""}`} onClick={() => setNotifs(!notifs)} aria-pressed={notifs}>
-                        <span />
-                      </button>
-                    </div>
-                    <div className="tw-profile-row">
-                      <span>Show on lock screen nearby</span>
-                      <button className={`tw-switch ${nearby ? "is-on" : ""}`} onClick={() => setNearby(!nearby)} aria-pressed={nearby}>
-                        <span />
-                      </button>
-                    </div>
-                  </div>
-                  <p className="tw-profile-note">Pass by {BRAND_NAME} for Matcha &amp; Crumb</p>
-                </div>
-              ) : null}
-            </div>
-          )}
-
-          <nav className="tw-dock">
-            {DOCK.map(({ key, label, icon: Icon }) => (
-              <button key={key} className={screen === key ? "is-on" : ""} onClick={() => setPhoneScreen(key)} aria-label={label} title={label}>
-                <Icon size={19} />
+        <IPhone className="tw-sim-phone" dark>
+          <div className="tw-wallet">
+            <div className="tw-wallet-bar">
+              <button onClick={() => setDetails(false)}>Done</button>
+              {details ? <span className="tw-wallet-bar-title">Pass Details</span> : null}
+              <button className="tw-wallet-more" onClick={() => setDetails(!details)} aria-label="Pass details">
+                •••
               </button>
-            ))}
-          </nav>
+            </div>
+
+            {details ? (
+              <div className="tw-pass-back">
+                <div className="tw-pb-head">
+                  <ShopMark size={44} />
+                  <strong>{SHOP_NAME}</strong>
+                  <span>Updated {updated ? "just now" : "today, 8:21 AM"}</span>
+                </div>
+                <div className="tw-pb-group">
+                  <div className="tw-pb-row">
+                    <span>Automatic Updates</span>
+                    <button className={`tw-switch ${autoUpdates ? "is-on" : ""}`} onClick={() => setAutoUpdates(!autoUpdates)} aria-pressed={autoUpdates}>
+                      <span />
+                    </button>
+                  </div>
+                  <div className="tw-pb-row">
+                    <span>Allow Notifications</span>
+                    <button className={`tw-switch ${notifications ? "is-on" : ""}`} onClick={() => setNotifications(!notifications)} aria-pressed={notifications}>
+                      <span />
+                    </button>
+                  </div>
+                </div>
+                <div className="tw-pb-group tw-pb-fields">
+                  <div>
+                    <span>REWARDS EARNED</span>
+                    <strong>{state.rewardsEarned}</strong>
+                  </div>
+                  <div>
+                    <span>HOW IT WORKS</span>
+                    <p>Show this pass at checkout. Staff scan the QR code to add a stamp. Collect {STAMPS_NEEDED} for a {REWARD_NAME}.</p>
+                  </div>
+                  <div>
+                    <span>LOCATIONS</span>
+                    <p>Capitol Hill Cafe · South Lake Union Bar</p>
+                  </div>
+                  <div>
+                    <span>TERMS</span>
+                    <p>One stamp per visit. Rewards can&rsquo;t be exchanged for cash.</p>
+                  </div>
+                  <div>
+                    <span>CARD BY</span>
+                    <p>{BRAND_NAME}</p>
+                  </div>
+                </div>
+                <div className="tw-pb-group">
+                  <button className="tw-pb-remove" onClick={() => setDetails(false)}>
+                    Remove Pass
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="tw-wallet-front">
+                <WalletPass stamps={state.stamps} scanCount={state.scanCount} scanning={scanning} />
+                <div className={`tw-wallet-status ${updated ? "is-ok" : ""}`} key={`${updated}-${state.scanCount}-${state.rewardsEarned}`}>
+                  {scanning ? (
+                    <>Scanning…</>
+                  ) : updated ? (
+                    <>
+                      <Check size={13} /> {updated} · just now
+                    </>
+                  ) : (
+                    <>Show this code at checkout</>
+                  )}
+                </div>
+                <div className="tw-wallet-stack" aria-hidden>
+                  <div className="tw-stack-card tw-stack-a">
+                    <span>Boarding Pass</span>
+                  </div>
+                  <div className="tw-stack-card tw-stack-b">
+                    <span>Apple Card</span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
         </IPhone>
       </section>
     </div>

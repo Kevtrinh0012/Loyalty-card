@@ -54,7 +54,6 @@ export default async function OwnerPage(props: PageProps<"/owner/[shop]">) {
     [t.rewards30, s.redeemed30d],
     [t.rewardsReady, s.rewardsReady],
     [t.returning, `${s.returningPct}%`],
-    [t.tapShare, `${s.tapShare}%`],
   ];
 
   const evLabel = { join: t.evJoin, stamp: t.evStamp, redeem: t.evRedeem } as const;
@@ -93,7 +92,7 @@ export default async function OwnerPage(props: PageProps<"/owner/[shop]">) {
                 <li key={e.id}>
                   <span>
                     <strong>{e.customerName}</strong> {evLabel[e.type]}
-                    {e.type === "stamp" && <span className="pill">{e.source === "tap" ? t.viaTap : t.viaStaff}</span>}
+                    {e.type === "stamp" && <span className="pill">{t.viaStaff}</span>}
                   </span>
                   <span className="muted small">
                     {new Date(e.at).toLocaleString(locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: TIME_ZONE })}
@@ -108,9 +107,6 @@ export default async function OwnerPage(props: PageProps<"/owner/[shop]">) {
             <div className="qr small-qr" dangerouslySetInnerHTML={{ __html: joinQr }} />
             <p className="small">
               {t.linkJoin}: <code>{joinUrl}</code>
-            </p>
-            <p className="small">
-              {t.linkTap}: <code>{`${origin}/tap/${slug}`}</code>
             </p>
             <p className="small">
               {t.linkStaff}: <code>{`${origin}/staff/${slug}`}</code>

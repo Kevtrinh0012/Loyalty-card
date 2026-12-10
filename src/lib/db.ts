@@ -25,7 +25,6 @@ export type Shop = {
   reward: string;
   staffPin: string;
   ownerPin: string;
-  tapCooldownMinutes: number;
 };
 
 export type Customer = {
@@ -42,7 +41,7 @@ export type Customer = {
 };
 
 export type EventType = "join" | "stamp" | "redeem";
-export type EventSource = "tap" | "staff" | "join";
+export type EventSource = "staff" | "join";
 
 export type LoyaltyEvent = {
   id: string;
@@ -152,7 +151,7 @@ export function createCustomer(input: {
 
 export type StampResult =
   | { ok: true; customer: Customer }
-  | { ok: false; reason: "cooldown" | "full" | "not_found"; customer?: Customer; minutesLeft?: number };
+  | { ok: false; reason: "full" | "not_found"; customer?: Customer };
 
 export function addStamp(customerId: string, source: EventSource): StampResult {
   const data = readData();
@@ -162,14 +161,8 @@ export function addStamp(customerId: string, source: EventSource): StampResult {
 
   if (customer.stamps >= shop.stampsNeeded) return { ok: false, reason: "full", customer };
 
-  // Self-serve taps can only add one stamp per cooldown window.
-  // Staff can always add a stamp (they can see the customer paid).
-  if (source === "tap" && customer.lastStampAt) {
-    const minutesSince = (Date.now() - new Date(customer.lastStampAt).getTime()) / 60000;
-    if (minutesSince < shop.tapCooldownMinutes) {
-      return { ok: false, reason: "cooldown", customer, minutesLeft: Math.ceil(shop.tapCooldownMinutes - minutesSince) };
-    }
-  }
+  // Stamps are only added by staff scanning the customer's QR code at checkout,
+  // so there is no self-serve path to farm stamps.
 
   const now = new Date().toISOString();
   customer.stamps += 1;
@@ -201,7 +194,6 @@ export type ShopStats = {
   redeemed30d: number;
   rewardsReady: number;
   returningPct: number; // members with 2+ visits
-  tapShare: number; // % of stamps from tap vs staff, last 30 days
   perDay: { day: string; stamps: number; joins: number }[]; // last 14 days
   recent: (LoyaltyEvent & { customerName: string })[];
 };
@@ -248,7 +240,6 @@ export function getShopStats(shopSlug: string): ShopStats {
     redeemed30d: events.filter((e) => e.type === "redeem" && within(e, 30)).length,
     rewardsReady: customers.filter((c) => c.stamps >= shop.stampsNeeded).length,
     returningPct: customers.length ? Math.round((returning / customers.length) * 100) : 0,
-    tapShare: stamps30.length ? Math.round((stamps30.filter((e) => e.source === "tap").length / stamps30.length) * 100) : 0,
     perDay,
     recent,
   };

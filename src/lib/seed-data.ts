@@ -16,7 +16,6 @@ const SHOPS: Shop[] = [
     reward: "$10 off any service",
     staffPin: "1234",
     ownerPin: "9999",
-    tapCooldownMinutes: 2, // short for the demo; a real shop would use ~4 hours
   },
   {
     slug: "boba-corner",
@@ -28,7 +27,6 @@ const SHOPS: Shop[] = [
     reward: "1 free drink",
     staffPin: "1234",
     ownerPin: "9999",
-    tapCooldownMinutes: 2,
   },
 ];
 
@@ -97,7 +95,7 @@ export function buildSeedData(): Data {
         }
         c.stamps += 1;
         c.lastStampAt = at;
-        events.push({ id: id(8), shopSlug: shop.slug, customerId: cid, type: "stamp", source: rand() > 0.3 ? "tap" : "staff", at });
+        events.push({ id: id(8), shopSlug: shop.slug, customerId: cid, type: "stamp", source: "staff", at });
       }
       customers.push(c);
     }

@@ -59,7 +59,7 @@ export function Wordmark() {
   );
 }
 
-export type SectionId = "how" | "studio" | "faq";
+export type SectionId = "how" | "faq";
 
 /** Go to a section of the marketing page, switching to that page first if needed. */
 export function useGoToSection() {
@@ -84,7 +84,6 @@ export function SiteNav() {
       </button>
       <div className="tw-nav-links">
         <button onClick={() => go("how")}>How It Works</button>
-        <button onClick={() => go("studio")}>Pass Studio</button>
         <button onClick={() => setView("plans")}>Plans</button>
         <button onClick={() => go("faq")}>FAQ</button>
       </div>
@@ -113,8 +112,8 @@ export function SiteFooter() {
 
   const links: { label: string; go: () => void }[] = [
     { label: "How It Works", go: () => go("how") },
-    { label: "Pass Studio", go: () => go("studio") },
     { label: "Plans", go: () => setView("plans") },
+    { label: "FAQ", go: () => go("faq") },
     { label: "Owner Sign In", go: () => setView("dashboard") },
     { label: "Privacy", go: () => setToast("The privacy page isn't part of the prototype yet.") },
     { label: "Terms", go: () => setToast("The terms page isn't part of the prototype yet.") },

@@ -37,7 +37,7 @@ export type Design = {
   business: string;
   reward: string;
   stamps: 6 | 8 | 10;
-  finish: "forest" | "stone" | "midnight" | "sage";
+  finish: "navy" | "porcelain" | "graphite" | "sage";
   stand: "brass" | "black";
 };
 
@@ -45,7 +45,7 @@ export const DEFAULT_DESIGN: Design = {
   business: "Matcha & Crumb",
   reward: "Free Ceremonial Matcha Latte",
   stamps: 8,
-  finish: "forest",
+  finish: "navy",
   stand: "brass",
 };
 

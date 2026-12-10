@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { BRAND_NAME } from "@/lib/config";
 import { Check, Refresh, Scan, Sparkle } from "./icons";
-import { IPhone, ShopMark, WalletPass } from "./phone";
+import { IPhone, ShopMark, WalletDeck, WalletHeader, WalletPass } from "./phone";
 import { REWARD_NAME, SHOP_NAME, STAMPS_NEEDED, useStore } from "./store";
 
 /**
@@ -92,15 +92,17 @@ export default function Customer() {
 
       <section className="tw-sim-phone-wrap">
         <div className="tw-sim-glow" aria-hidden />
-        <IPhone className="tw-sim-phone" dark>
+        <IPhone pro className="tw-sim-phone" dark>
           <div className="tw-wallet">
-            <div className="tw-wallet-bar">
-              <button onClick={() => setDetails(false)}>Done</button>
-              {details ? <span className="tw-wallet-bar-title">Pass Details</span> : null}
-              <button className="tw-wallet-more" onClick={() => setDetails(!details)} aria-label="Pass details">
-                •••
-              </button>
-            </div>
+            {details ? (
+              <div className="tw-wallet-bar">
+                <button onClick={() => setDetails(false)}>‹ Wallet</button>
+                <span className="tw-wallet-bar-title">Pass Details</span>
+                <span style={{ width: 60 }} />
+              </div>
+            ) : (
+              <WalletHeader />
+            )}
 
             {details ? (
               <div className="tw-pass-back">
@@ -165,16 +167,12 @@ export default function Customer() {
                     <>Show this code at checkout</>
                   )}
                 </div>
-                <div className="tw-wallet-stack" aria-hidden>
-                  <div className="tw-stack-card tw-stack-a">
-                    <span>Boarding Pass</span>
-                  </div>
-                  <div className="tw-stack-card tw-stack-b">
-                    <span>Apple Card</span>
-                  </div>
-                </div>
+                <button className="tw-pass-details-link" onClick={() => setDetails(true)}>
+                  Pass Details
+                </button>
               </div>
             )}
+            {details ? null : <WalletDeck />}
           </div>
         </IPhone>
       </section>

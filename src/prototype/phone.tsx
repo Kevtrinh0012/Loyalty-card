@@ -5,9 +5,20 @@ import QRCode from "qrcode";
 import { Cup, Matcha, Sparkle } from "./icons";
 import { REWARD_NAME, SHOP_NAME, STAMPS_NEEDED } from "./store";
 
-export function IPhone({ children, className = "", dark = false }: { children: ReactNode; className?: string; dark?: boolean }) {
+export function IPhone({
+  children,
+  className = "",
+  dark = false,
+  pro = false,
+}: {
+  children: ReactNode;
+  className?: string;
+  dark?: boolean;
+  /** thin titanium flagship frame */
+  pro?: boolean;
+}) {
   return (
-    <div className={`tw-iphone ${className}`}>
+    <div className={`tw-iphone ${pro ? "is-pro" : ""} ${className}`}>
       <div className="tw-iphone-btn tw-iphone-btn-a" />
       <div className="tw-iphone-btn tw-iphone-btn-b" />
       <div className="tw-iphone-btn tw-iphone-btn-c" />
@@ -70,7 +81,7 @@ export function QrCode({ value, size = 120, className = "" }: { value: string; s
   return (
     <svg className={className} width={size} height={size} viewBox={`-1 -1 ${n + 2} ${n + 2}`} shapeRendering="crispEdges" role="img" aria-label={`QR code ${value}`}>
       <rect x={-1} y={-1} width={n + 2} height={n + 2} fill="#fff" />
-      <path d={cells.map(([x, y]) => `M${x} ${y}h1v1h-1z`).join("")} fill="#111C18" />
+      <path d={cells.map(([x, y]) => `M${x} ${y}h1v1h-1z`).join("")} fill="#0f172a" />
     </svg>
   );
 }
@@ -81,7 +92,7 @@ export function QrCode({ value, size = 120, className = "" }: { value: string; s
  * (a QR code holding the pass serial number) that staff scan at checkout.
  * `scanCount` changes on each stamp so the newest stamp animates in.
  */
-export type PassFinish = "forest" | "stone" | "midnight" | "sage";
+export type PassFinish = "navy" | "porcelain" | "graphite" | "sage";
 
 export function WalletPass({
   stamps,
@@ -93,7 +104,7 @@ export function WalletPass({
   shopName = SHOP_NAME,
   rewardName = REWARD_NAME,
   total = STAMPS_NEEDED,
-  finish = "forest",
+  finish = "navy",
 }: {
   stamps: number;
   scanCount?: number;
@@ -170,6 +181,31 @@ export function WalletPass({
           <span className="tw-pass-id">{passId}</span>
         </div>
       )}
+    </div>
+  );
+}
+
+/** The top of the real Wallet app: large "Wallet" title and a round plus button. */
+export function WalletHeader() {
+  return (
+    <div className="tw-wallet-head">
+      <span>Wallet</span>
+      <span className="tw-wallet-add" aria-hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      </span>
+    </div>
+  );
+}
+
+/** Edges of other cards tucked at the bottom of the Wallet screen. */
+export function WalletDeck() {
+  return (
+    <div className="tw-deck" aria-hidden>
+      <span className="tw-deck-a" />
+      <span className="tw-deck-b" />
+      <span className="tw-deck-c" />
     </div>
   );
 }

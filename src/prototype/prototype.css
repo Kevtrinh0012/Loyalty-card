@@ -4812,3 +4812,548 @@ span.tw-wallet-more {
     top: 230px;
   }
 }
+
+/* ---------- Realistic phone, hero cards, platinum deck card, pass customizer ---------- */
+/* flagship phone at a true ~9:19.5 ratio (345 × 748), slim dark bezel */
+.tw-iphone.is-pro,
+.tw-iphone.is-pro.tw-sim-phone,
+.tw-iphone.is-pro.tw-customize-phone {
+  width: 345px;
+  height: 748px;
+  padding: 3px;
+  border-radius: 58px;
+  transform: none;
+  background: linear-gradient(145deg, #3a3d42 0%, #1b1d21 22%, #2b2e33 50%, #15171a 78%, #3a3d42 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 50px 100px -30px rgba(2, 6, 23, 0.7),
+    0 18px 40px -18px rgba(2, 6, 23, 0.5);
+}
+
+.tw-iphone.is-pro .tw-iphone-screen {
+  border-radius: 55px;
+  border: 5px solid #000;
+}
+
+.tw-iphone.is-pro .tw-iphone-btn {
+  background: linear-gradient(90deg, #1b1d21, #45494f);
+}
+
+.tw-iphone.is-pro .tw-iphone-btn-a {
+  top: 128px;
+  height: 28px;
+}
+
+.tw-iphone.is-pro .tw-iphone-btn-b {
+  top: 178px;
+  height: 54px;
+}
+
+.tw-iphone.is-pro .tw-iphone-btn-c {
+  top: 242px;
+  height: 54px;
+}
+
+.tw-iphone.is-pro .tw-iphone-btn-power {
+  top: 200px;
+  height: 84px;
+}
+
+.tw-iphone.is-pro .tw-iphone-island {
+  top: 11px;
+  width: 110px;
+  height: 32px;
+  border: 0;
+}
+
+.tw-iphone.is-pro .tw-statusbar {
+  padding: 16px 28px 0 34px;
+  font-weight: 600;
+}
+
+@media (max-width: 420px) {
+  .tw-iphone.is-pro,
+  .tw-iphone.is-pro.tw-sim-phone,
+  .tw-iphone.is-pro.tw-customize-phone {
+    width: 320px;
+    height: 694px;
+    border-radius: 54px;
+  }
+  .tw-iphone.is-pro .tw-iphone-screen {
+    border-radius: 51px;
+  }
+}
+
+.tw-customize-preview {
+  height: 800px;
+}
+
+/* stacked cards: front one is a generic platinum metal card */
+.tw-deck-b {
+  background: linear-gradient(135deg, #1f2937, #111827);
+}
+
+.tw-root .tw-deck .tw-deck-c {
+  height: 64px;
+  background: linear-gradient(120deg, #9ea4ab 0%, #e6e9ec 28%, #b9bec4 46%, #f1f3f5 62%, #a4aab1 100%);
+  box-shadow:
+    0 -6px 16px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.tw-deck-c > span {
+  position: absolute;
+  height: auto;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.tw-root .tw-deck .tw-card-name {
+  left: 16px;
+  right: auto;
+  top: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(17, 24, 39, 0.7);
+}
+
+.tw-root .tw-deck .tw-card-chip {
+  left: auto;
+  right: 18px;
+  top: 10px;
+  width: 30px;
+  height: 22px;
+  border-radius: 5px;
+  background:
+    linear-gradient(90deg, transparent 45%, rgba(0, 0, 0, 0.18) 45% 55%, transparent 55%),
+    linear-gradient(0deg, transparent 45%, rgba(0, 0, 0, 0.18) 45% 55%, transparent 55%),
+    linear-gradient(135deg, #e3c98f, #b8955a);
+}
+
+.tw-root .tw-deck .tw-card-num {
+  left: 16px;
+  right: auto;
+  top: 32px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: rgba(17, 24, 39, 0.55);
+}
+
+/* hero: floating cards around the phone */
+.tw-hcard {
+  position: absolute;
+  z-index: 3;
+  text-align: left;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 24px 50px -20px rgba(2, 6, 23, 0.8);
+  color: #f8fafc;
+  animation: tw-float 7s ease-in-out infinite;
+}
+
+.tw-hcard-repeat {
+  right: 30px;
+  top: 0;
+  width: 210px;
+  padding: 16px 18px;
+  background: linear-gradient(160deg, rgba(29, 79, 63, 0.95), rgba(20, 61, 48, 0.95));
+  border-color: rgba(16, 185, 129, 0.25);
+  animation-delay: -2s;
+}
+
+.tw-hcard-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tw-hcard-label {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #a7f3d0;
+}
+
+.tw-hcard-big {
+  display: block;
+  margin-top: 6px;
+  font-size: 38px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: #fff;
+}
+
+.tw-hcard-bars {
+  margin-top: 12px;
+  height: 36px;
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.tw-hcard-bars span {
+  flex: 1;
+  border-radius: 4px 4px 2px 2px;
+  background: rgba(110, 231, 183, 0.35);
+}
+
+.tw-hcard-bars span:last-child {
+  background: #6ee7b7;
+}
+
+.tw-hcard-foot {
+  display: block;
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: #d1fae5;
+}
+
+.tw-hcard-shop {
+  right: 0;
+  top: 200px;
+  width: 270px;
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  align-items: center;
+  background: rgba(20, 32, 60, 0.9);
+  animation-delay: -4s;
+}
+
+.tw-hcard-shop .tw-shopmark {
+  border-radius: 12px;
+  background: rgba(200, 164, 100, 0.16);
+  color: var(--gold);
+}
+
+.tw-hcard-shop strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.tw-hcard-shop div span {
+  font-size: 12.5px;
+  color: var(--stone);
+}
+
+.tw-hcard-live {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.tw-root .tw-hero3-stage .tw-test-scan {
+  left: 40px;
+  right: auto;
+  top: 250px;
+}
+
+.tw-root .tw-float-a {
+  top: 170px;
+}
+
+@media (max-width: 1180px) {
+  .tw-hcard-repeat {
+    right: 0;
+    width: 190px;
+  }
+  .tw-hcard-shop {
+    width: 230px;
+  }
+}
+
+@media (max-width: 900px) {
+  .tw-hero3-stage {
+    height: auto;
+    padding-bottom: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    justify-items: stretch;
+    align-items: stretch;
+    max-width: 380px;
+  }
+  .tw-hero-alert {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: 0;
+  }
+  .tw-hcard,
+  .tw-root .tw-hero3-stage .tw-hcard {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    width: auto;
+    animation: none;
+  }
+  .tw-hcard-bars,
+  .tw-hcard-live {
+    display: none;
+  }
+  .tw-hcard-big {
+    font-size: 28px;
+  }
+  .tw-hcard-shop {
+    grid-template-columns: 1fr;
+  }
+  .tw-hcard-shop .tw-shopmark {
+    display: none !important;
+  }
+  .tw-hero3-phone,
+  .tw-root .tw-hero3-stage .tw-hero3-phone {
+    position: relative;
+    top: 0;
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin-top: 14px;
+    margin-bottom: -200px;
+  }
+  .tw-root .tw-hero3-stage .tw-test-scan {
+    grid-column: 1 / -1;
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
+    transform: none;
+    justify-self: center;
+    order: 0;
+  }
+}
+
+/* pass: dense grids for big stamp counts, light custom colors */
+.tw-stamp-grid {
+  justify-content: center;
+}
+
+.tw-pass.is-dense .tw-stamp-grid {
+  gap: 5px;
+}
+
+.tw-pass.is-dense .tw-stamp-num {
+  font-size: 9.5px;
+}
+
+.tw-pass.is-light {
+  color: #0f172a;
+}
+
+.tw-pass.is-light .tw-pass-label,
+.tw-pass.is-light .tw-pass-id,
+.tw-pass.is-light .tw-pass-reward-kicker {
+  color: rgba(15, 23, 42, 0.55);
+}
+
+.tw-pass.is-light .tw-gold-text,
+.tw-pass.is-light .tw-pass-reward-title {
+  background: none;
+  color: #0f172a;
+  -webkit-text-fill-color: currentColor;
+}
+
+.tw-pass.is-light .tw-pass-strip {
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+.tw-pass.is-light .tw-stamp {
+  border-color: rgba(15, 23, 42, 0.3);
+  color: rgba(15, 23, 42, 0.45);
+}
+
+.tw-pass.is-light .tw-stamp.is-filled {
+  background: #0f172a;
+  color: #f8fafc;
+  box-shadow: none;
+}
+
+.tw-pass.tw-finish-custom .tw-pass-strip {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* customizer: color wheel + custom stamps */
+.tw-custom-color {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+}
+
+.tw-custom-color.is-on {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+  background: #fbf8f1;
+}
+
+.tw-fieldset label.tw-wheel {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  cursor: pointer;
+  display: block;
+}
+
+.tw-wheel input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 !important;
+}
+
+.tw-wheel-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(#ef4444, #f59e0b, #eab308, #22c55e, #06b6d4, #3b82f6, #8b5cf6, #ec4899, #ef4444);
+  pointer-events: none;
+}
+
+.tw-wheel-dot {
+  position: absolute;
+  inset: 11px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+
+.tw-custom-color-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  font-size: 12.5px;
+  color: var(--taupe);
+}
+
+.tw-custom-color-text strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.tw-hex {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 0 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--white);
+}
+
+.tw-hex-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.15);
+}
+
+.tw-fieldset .tw-hex input {
+  width: 86px;
+  height: 38px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13.5px;
+  text-transform: uppercase;
+}
+
+.tw-stamp-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.tw-stamp-custom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 4px 4px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--taupe);
+}
+
+.tw-stamp-custom.is-on {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+  color: var(--ink);
+  background: #fbf8f1;
+}
+
+.tw-fieldset .tw-stamp-custom input {
+  width: 48px;
+  height: 32px;
+  padding: 0;
+  text-align: center;
+  font-weight: 600;
+  border-radius: 10px;
+  -moz-appearance: textfield;
+}
+
+.tw-stamp-custom input::-webkit-outer-spin-button,
+.tw-stamp-custom input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* dashboard settings */
+.tw-pass-settings {
+  padding: 8px 4px 40px;
+}
+
+.tw-pass-settings-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  margin-bottom: 8px;
+}
+
+.tw-pass-settings-head h1 {
+  margin-top: 6px;
+  font-size: 34px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.tw-pass-settings-head p {
+  margin-top: 6px;
+  color: var(--taupe);
+  font-size: 14.5px;
+}
+
+.tw-pass-settings .tw-customize-preview {
+  top: 24px;
+}
+
+.tw-stamp-custom .tw-stepper {
+  border: 0;
+  gap: 6px;
+  background: transparent;
+}

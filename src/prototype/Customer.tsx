@@ -177,6 +177,7 @@ export default function Customer() {
                   rewardName={d.reward}
                   total={total}
                   finish={d.finish}
+                  color={d.color}
                 />
                 <div className={`tw-wallet-status ${updated ? "is-ok" : ""}`} key={`${updated}-${state.scanCount}-${state.rewardsEarned}`}>
                   {scanning ? (

@@ -100,17 +100,30 @@ function Hero() {
           </span>
           Counter QR · Instant Safari → Apple Wallet Add
         </div>
-        <div className="tw-float tw-float-shop">
-          <ShopMark size={30} />
-          <span>
-            <strong>{d.business}</strong> · Capitol Hill · Seattle
-          </span>
+        <div className="tw-hcard tw-hcard-repeat">
+          <div className="tw-hcard-top">
+            <span className="tw-hcard-label">Repeat visits</span>
+            <span className="tw-float-dot is-ok">
+              <Check size={14} />
+            </span>
+          </div>
+          <strong className="tw-hcard-big">+34%</strong>
+          <div className="tw-hcard-bars" aria-hidden>
+            {[38, 46, 44, 58, 63, 72, 86].map((h, i) => (
+              <span key={i} style={{ height: `${h}%` }} />
+            ))}
+          </div>
+          <span className="tw-hcard-foot">Zero app downloads</span>
         </div>
-        <div className="tw-float tw-float-b tw-float-green">
-          <span className="tw-float-dot is-ok">
-            <Check size={14} />
+        <div className="tw-hcard tw-hcard-shop">
+          <ShopMark size={42} />
+          <div>
+            <strong>{d.business}</strong>
+            <span>Capitol Hill · Seattle</span>
+          </div>
+          <span className="tw-hcard-live">
+            <span className="tw-dot-live" /> Join QR on the counter
           </span>
-          Repeat visits <strong>+34%</strong> · Zero app downloads
         </div>
         <button className="tw-test-scan" onClick={test} disabled={scanning}>
           {full ? <Refresh size={15} /> : <Scan size={15} />}
@@ -129,6 +142,7 @@ function Hero() {
                 rewardName={d.reward}
                 total={d.stamps}
                 finish={d.finish}
+                color={d.color}
               />
             </div>
             <WalletDeck />

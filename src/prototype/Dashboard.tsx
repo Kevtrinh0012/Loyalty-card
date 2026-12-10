@@ -2,6 +2,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { BRAND_NAME } from "@/lib/config";
 import { Arrow, Clock, Scan, Close, Filter, Gear, Grid, Info, Matcha, More, Pin, Plus, Qr, Search, Sort, Sparkle, Store, Users, Wallet } from "./icons";
+import { PassSettings } from "./passEditor";
 import { QrPanel, StaffScanner } from "./scanner";
 import { AVG_TICKET, LOCATIONS, useStore, type Column, type Customer, type Location } from "./store";
 
@@ -141,6 +142,8 @@ export default function Dashboard() {
       <main className="tw-dash-main">
         {nav === "QR Codes & Stands" ? (
           <QrPanel onBack={() => setNav("Dashboard")} />
+        ) : nav === "Settings" ? (
+          <PassSettings onBack={() => setNav("Dashboard")} />
         ) : nav !== "Dashboard" ? (
           <section className="tw-empty-state">
             <span className="tw-empty-icon">

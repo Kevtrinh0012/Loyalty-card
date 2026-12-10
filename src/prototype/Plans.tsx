@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { BRAND_NAME } from "@/lib/config";
 import { ArrowLeft, ArrowRight, Card, Check, Lock, Minus, Pin, Plus, Qr, Sparkle, Truck } from "./icons";
-import { IPhone, WalletDeck, WalletHeader, WalletPass, type PassFinish } from "./phone";
+import { PassFields, PassPreview } from "./passEditor";
 import { BillingToggle, PLANS, PlanGrid, SiteFooter, SiteNav, planPrice, type Plan } from "./site";
 import { useStore, type Design } from "./store";
 
@@ -37,12 +37,6 @@ const ADDRESSES: { line: string; lat: number; lng: number }[] = [
   { line: "2101 E Union St, Seattle, WA 98122", lat: 47.6129, lng: -122.3035 },
 ];
 
-const COLORS: { id: PassFinish; label: string }[] = [
-  { id: "navy", label: "Midnight Navy & Gold" },
-  { id: "forest", label: "Deep Forest Green" },
-  { id: "espresso", label: "Espresso" },
-  { id: "slate", label: "Slate" },
-];
 
 type Step = "choose" | "checkout" | "customize";
 
@@ -451,40 +445,7 @@ function Customize({ plan }: { plan: Plan }) {
           </h1>
           <p className="tw-checkout-sub">This is the card your guests save to Apple Wallet. You can change it later in Settings.</p>
 
-          <div className="tw-fieldset">
-            <label>
-              Business name
-              <input value={d.business} maxLength={32} onChange={(e) => set({ business: e.target.value })} />
-            </label>
-
-            <div className="tw-field-block">
-              <span className="tw-field-label">Brand color</span>
-              <div className="tw-color-opts">
-                {COLORS.map((c) => (
-                  <button type="button" key={c.id} className={`tw-color-opt ${d.finish === c.id ? "is-on" : ""}`} onClick={() => set({ finish: c.id })} aria-pressed={d.finish === c.id}>
-                    <span className={`tw-chip tw-chip-${c.id}`} />
-                    {c.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="tw-field-block">
-              <span className="tw-field-label">Stamps required</span>
-              <div className="tw-seg">
-                {([6, 8, 10] as const).map((n) => (
-                  <button type="button" key={n} className={d.stamps === n ? "is-on" : ""} onClick={() => set({ stamps: n })} aria-pressed={d.stamps === n}>
-                    {n}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <label>
-              Reward name
-              <input value={d.reward} maxLength={40} onChange={(e) => set({ reward: e.target.value })} />
-            </label>
-          </div>
+          <PassFields d={d} set={set} />
 
           <button
             className="tw-pill tw-pill-gold tw-pill-lg tw-pill-block"
@@ -496,26 +457,7 @@ function Customize({ plan }: { plan: Plan }) {
           <p className="tw-field-help tw-center">Next: your countertop Join QR and the staff scanner are ready in the dashboard.</p>
         </div>
 
-        <aside className="tw-customize-preview">
-          <span className="tw-summary-label">Live Apple Wallet preview</span>
-          <IPhone pro dark className="tw-customize-phone">
-            <div className="tw-wallet">
-              <WalletHeader />
-              <div className="tw-wallet-front">
-                <WalletPass
-                  stamps={d.stamps - 2}
-                  shopName={d.business}
-                  rewardName={d.reward}
-                  total={d.stamps}
-                  finish={d.finish}
-                  memberName="Guest"
-                  passId="TW-PREVIEW-0001"
-                />
-              </div>
-              <WalletDeck />
-            </div>
-          </IPhone>
-        </aside>
+        <PassPreview d={d} />
       </div>
     </section>
   );

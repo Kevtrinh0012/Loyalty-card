@@ -92,7 +92,26 @@ export function QrCode({ value, size = 120, className = "" }: { value: string; s
  * (a QR code holding the pass serial number) that staff scan at checkout.
  * `scanCount` changes on each stamp so the newest stamp animates in.
  */
-export type PassFinish = "navy" | "forest" | "espresso" | "slate";
+export type PassFinish = "navy" | "forest" | "espresso" | "slate" | "custom";
+
+/** Darken (amt < 0) or lighten (amt > 0) a #rrggbb color. */
+function shade(hex: string, amt: number) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (c: number) => Math.round(amt < 0 ? c * (1 + amt) : c + (255 - c) * amt);
+  return `rgb(${f(n >> 16)}, ${f((n >> 8) & 255)}, ${f(n & 255)})`;
+}
+
+export function isLight(hex: string) {
+  const n = parseInt(hex.slice(1), 16);
+  return 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) > 150;
+}
+
+/** Columns for the stamp grid: 1 row up to 5, 2 rows up to 12, then rows of up to 7. */
+function stampColumns(total: number) {
+  if (total <= 5) return total;
+  if (total <= 12) return Math.ceil(total / 2);
+  return Math.ceil(total / Math.ceil(total / 7));
+}
 
 export function WalletPass({
   stamps,
@@ -105,6 +124,7 @@ export function WalletPass({
   rewardName = REWARD_NAME,
   total = STAMPS_NEEDED,
   finish = "navy",
+  color = "#7a2e3a",
 }: {
   stamps: number;
   scanCount?: number;
@@ -116,10 +136,19 @@ export function WalletPass({
   rewardName?: string;
   total?: number;
   finish?: PassFinish;
+  /** hex color for the "custom" finish */
+  color?: string;
 }) {
   const full = stamps >= total;
+  const custom = finish === "custom" && /^#[0-9a-f]{6}$/i.test(color);
+  const cols = stampColumns(total);
+  const iconSize = cols >= 6 ? 13 : cols === 5 ? 16 : 19;
+  const finishClass = custom ? "custom" : finish === "custom" ? "navy" : finish;
   return (
-    <div className={`tw-pass tw-finish-${finish} ${full ? "is-full" : ""} ${compact ? "is-compact" : ""}`}>
+    <div
+      className={`tw-pass tw-finish-${finishClass} ${custom && isLight(color) ? "is-light" : ""} ${full ? "is-full" : ""} ${compact ? "is-compact" : ""} ${cols >= 6 ? "is-dense" : ""}`}
+      style={custom ? { background: `linear-gradient(160deg, ${shade(color, 0.12)} 0%, ${color} 55%, ${shade(color, -0.35)} 100%)` } : undefined}
+    >
       <div className="tw-pass-sheen" aria-hidden />
       <div className="tw-pass-top">
         <div className="tw-pass-brand">
@@ -144,7 +173,7 @@ export function WalletPass({
             </div>
           </div>
         ) : null}
-        <div className={`tw-stamp-grid ${full ? "is-dim" : ""}`} style={{ gridTemplateColumns: `repeat(${total / 2}, 1fr)` }}>
+        <div className={`tw-stamp-grid ${full ? "is-dim" : ""}`} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 62px))` }}>
           {Array.from({ length: total }, (_, i) => {
             const filled = i < stamps;
             const isNew = filled && i === stamps - 1 && scanCount > 0;
@@ -154,7 +183,7 @@ export function WalletPass({
                 key={isNew ? `new-${scanCount}` : i}
                 className={`tw-stamp ${filled ? "is-filled" : ""} ${isNew ? "is-new" : ""} ${i === total - 1 ? "is-last" : ""}`}
               >
-                {filled ? <Icon size={total > 8 ? 16 : 19} /> : i === total - 1 ? <Sparkle size={15} /> : <span className="tw-stamp-num">{i + 1}</span>}
+                {filled ? <Icon size={iconSize} /> : i === total - 1 ? <Sparkle size={cols >= 6 ? 11 : 15} /> : <span className="tw-stamp-num">{i + 1}</span>}
               </span>
             );
           })}
@@ -205,7 +234,11 @@ export function WalletDeck() {
     <div className="tw-deck" aria-hidden>
       <span className="tw-deck-a" />
       <span className="tw-deck-b" />
-      <span className="tw-deck-c" />
+      <span className="tw-deck-c">
+        <span className="tw-card-name">Platinum</span>
+        <span className="tw-card-chip" />
+        <span className="tw-card-num">•••• 1008</span>
+      </span>
     </div>
   );
 }

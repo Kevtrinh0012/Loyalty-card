@@ -37,8 +37,11 @@ export type Customer = {
 export type Design = {
   business: string;
   reward: string;
-  stamps: 6 | 8 | 10;
-  finish: "navy" | "forest" | "espresso" | "slate";
+  /** stamps needed for the reward: presets 6/8/10, or any custom count 1–25 */
+  stamps: number;
+  finish: "navy" | "forest" | "espresso" | "slate" | "custom";
+  /** the owner's own brand color, used when finish is "custom" */
+  color: string;
 };
 
 export const DEFAULT_DESIGN: Design = {
@@ -46,6 +49,7 @@ export const DEFAULT_DESIGN: Design = {
   reward: "Free Ceremonial Matcha Latte",
   stamps: 8,
   finish: "navy",
+  color: "#7a2e3a",
 };
 
 /** Where the sign-in modal sends the owner once they're in */

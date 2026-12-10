@@ -81,6 +81,8 @@ export function QrCode({ value, size = 120, className = "" }: { value: string; s
  * (a QR code holding the pass serial number) that staff scan at checkout.
  * `scanCount` changes on each stamp so the newest stamp animates in.
  */
+export type PassFinish = "espresso" | "alabaster" | "sage" | "obsidian";
+
 export function WalletPass({
   stamps,
   scanCount = 0,
@@ -88,6 +90,10 @@ export function WalletPass({
   passId = "MC-7F21-0842",
   scanning = false,
   compact = false,
+  shopName = SHOP_NAME,
+  rewardName = REWARD_NAME,
+  total = STAMPS_NEEDED,
+  finish = "espresso",
 }: {
   stamps: number;
   scanCount?: number;
@@ -95,20 +101,24 @@ export function WalletPass({
   passId?: string;
   scanning?: boolean;
   compact?: boolean;
+  shopName?: string;
+  rewardName?: string;
+  total?: number;
+  finish?: PassFinish;
 }) {
-  const full = stamps >= STAMPS_NEEDED;
+  const full = stamps >= total;
   return (
-    <div className={`tw-pass ${full ? "is-full" : ""} ${compact ? "is-compact" : ""}`}>
+    <div className={`tw-pass tw-finish-${finish} ${full ? "is-full" : ""} ${compact ? "is-compact" : ""}`}>
       <div className="tw-pass-sheen" aria-hidden />
       <div className="tw-pass-top">
         <div className="tw-pass-brand">
           <ShopMark />
-          <span className="tw-pass-shop">{SHOP_NAME}</span>
+          <span className="tw-pass-shop">{shopName || "Your Cafe"}</span>
         </div>
         <div className="tw-pass-field tw-right">
           <span className="tw-pass-label">STAMPS</span>
           <span className="tw-pass-value tw-gold-text" key={`v-${scanCount}`}>
-            {Math.min(stamps, STAMPS_NEEDED)}/{STAMPS_NEEDED}
+            {Math.min(stamps, total)}/{total}
           </span>
         </div>
       </div>
@@ -119,21 +129,21 @@ export function WalletPass({
             <Sparkle size={22} />
             <div>
               <div className="tw-pass-reward-kicker">Reward unlocked</div>
-              <div className="tw-pass-reward-title">{REWARD_NAME}</div>
+              <div className="tw-pass-reward-title">{rewardName}</div>
             </div>
           </div>
         ) : null}
-        <div className={`tw-stamp-grid ${full ? "is-dim" : ""}`}>
-          {Array.from({ length: STAMPS_NEEDED }, (_, i) => {
+        <div className={`tw-stamp-grid ${full ? "is-dim" : ""}`} style={{ gridTemplateColumns: `repeat(${total / 2}, 1fr)` }}>
+          {Array.from({ length: total }, (_, i) => {
             const filled = i < stamps;
             const isNew = filled && i === stamps - 1 && scanCount > 0;
             const Icon = i % 2 === 0 ? Matcha : Cup;
             return (
               <span
                 key={isNew ? `new-${scanCount}` : i}
-                className={`tw-stamp ${filled ? "is-filled" : ""} ${isNew ? "is-new" : ""} ${i === STAMPS_NEEDED - 1 ? "is-last" : ""}`}
+                className={`tw-stamp ${filled ? "is-filled" : ""} ${isNew ? "is-new" : ""} ${i === total - 1 ? "is-last" : ""}`}
               >
-                {filled ? <Icon size={19} /> : i === STAMPS_NEEDED - 1 ? <Sparkle size={15} /> : <span className="tw-stamp-num">{i + 1}</span>}
+                {filled ? <Icon size={total > 8 ? 16 : 19} /> : i === total - 1 ? <Sparkle size={15} /> : <span className="tw-stamp-num">{i + 1}</span>}
               </span>
             );
           })}
@@ -147,7 +157,7 @@ export function WalletPass({
         </div>
         <div className="tw-pass-field tw-right">
           <span className="tw-pass-label">REWARD</span>
-          <span className="tw-pass-value">{full ? "Ready now" : REWARD_NAME}</span>
+          <span className="tw-pass-value tw-pass-reward-value">{full ? "Ready now" : rewardName || "Free drink"}</span>
         </div>
       </div>
 

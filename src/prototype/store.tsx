@@ -33,8 +33,26 @@ export type Customer = {
   rewardReady?: boolean;
 };
 
+export type Design = {
+  business: string;
+  reward: string;
+  stamps: 6 | 8 | 10;
+  finish: "espresso" | "alabaster" | "sage" | "obsidian";
+  stand: "brass" | "black";
+};
+
+export const DEFAULT_DESIGN: Design = {
+  business: "Matcha & Crumb",
+  reward: "Free Ceremonial Matcha Latte",
+  stamps: 8,
+  finish: "espresso",
+  stand: "brass",
+};
+
 type State = {
   view: View;
+  /** the pass a visitor designed in the Pass Studio; carried into checkout */
+  design: Design;
   stamps: number;
   rewardsEarned: number;
   /** increments on every stamp so the newest stamp can animate */
@@ -55,6 +73,7 @@ type State = {
 
 type Action =
   | { type: "setView"; view: View }
+  | { type: "setDesign"; patch: Partial<Design> }
   | { type: "scan"; time: string }
   | { type: "redeem"; time: string }
   | { type: "issuePass"; name: string | null; location: Location; time: string }
@@ -83,6 +102,7 @@ const initialCustomers: Customer[] = [
 
 export const initialState: State = {
   view: "marketing",
+  design: DEFAULT_DESIGN,
   stamps: 7,
   rewardsEarned: 2,
   scanCount: 0,
@@ -113,6 +133,8 @@ function reducer(state: State, action: Action): State {
   switch (action.type) {
     case "setView":
       return { ...state, view: action.view };
+    case "setDesign":
+      return { ...state, design: { ...state.design, ...action.patch } };
     case "scan": {
       if (state.stamps >= STAMPS_NEEDED) return state; // card full: redeem first
       const stamps = state.stamps + 1;
@@ -173,13 +195,14 @@ function reducer(state: State, action: Action): State {
       };
     }
     case "reset":
-      return { ...initialState, view: state.view };
+      return { ...initialState, view: state.view, design: state.design };
   }
 }
 
 type Ctx = {
   state: State;
   setView: (v: View) => void;
+  setDesign: (patch: Partial<Design>) => void;
   scan: () => void;
   redeem: () => void;
   issuePass: (name: string | null, location: Location) => void;
@@ -202,6 +225,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         dispatch({ type: "setView", view });
         if (typeof window !== "undefined") window.scrollTo({ top: 0 });
       },
+      setDesign: (patch) => dispatch({ type: "setDesign", patch }),
       scan: () => dispatch({ type: "scan", time: nowLabel() }),
       redeem: () => dispatch({ type: "redeem", time: nowLabel() }),
       issuePass: (name, location) => dispatch({ type: "issuePass", name, location, time: nowLabel() }),

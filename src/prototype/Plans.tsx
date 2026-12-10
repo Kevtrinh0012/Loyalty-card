@@ -2,8 +2,8 @@
 import { useState, type FormEvent } from "react";
 import { BRAND_NAME } from "@/lib/config";
 import { ArrowLeft, ArrowRight, Card, Check, Lock, Minus, Plus, Qr, Sparkle } from "./icons";
-import { BillingToggle, scrollToSection } from "./Marketing";
-import { PLANS, SiteFooter, SiteNav, planPrice, type Plan } from "./site";
+import { WalletPass } from "./phone";
+import { BillingToggle, PLANS, SiteFooter, SiteNav, planPrice, type Plan } from "./site";
 import { useStore } from "./store";
 
 const COMPARE: { label: string; values: [string | boolean, string | boolean, string | boolean] }[] = [
@@ -21,19 +21,10 @@ const COMPARE: { label: string; values: [string | boolean, string | boolean, str
 type Step = "choose" | "checkout" | "done";
 
 export default function Plans() {
-  const { setView } = useStore();
+  const { state, setView } = useStore();
   const [yearly, setYearly] = useState(false);
   const [plan, setPlan] = useState<Plan>(PLANS[1]);
   const [step, setStep] = useState<Step>("choose");
-
-  const goHow = () => {
-    setView("marketing");
-    setTimeout(() => scrollToSection("how"), 60);
-  };
-  const goFaq = () => {
-    setView("marketing");
-    setTimeout(() => scrollToSection("faq"), 60);
-  };
 
   const start = (p: Plan) => {
     setPlan(p);
@@ -43,7 +34,7 @@ export default function Plans() {
 
   return (
     <div className="tw-mkt">
-      <SiteNav onHowItWorks={goHow} onFaq={goFaq} />
+      <SiteNav />
 
       {step === "choose" ? (
         <>
@@ -129,7 +120,7 @@ export default function Plans() {
             <Check size={28} />
           </span>
           <h1>
-            Welcome to {BRAND_NAME}, <em>Matcha &amp; Crumb.</em>
+            Welcome to {BRAND_NAME}, <em>{state.design.business || "friend"}.</em>
           </h1>
           <p>
             Your 30-day {plan.name} pilot has started. Here&rsquo;s what happens next:
@@ -153,7 +144,7 @@ export default function Plans() {
         </section>
       ) : null}
 
-      <SiteFooter onHowItWorks={goHow} />
+      <SiteFooter />
     </div>
   );
 }
@@ -171,7 +162,9 @@ function Checkout({
   onBack: () => void;
   onDone: () => void;
 }) {
-  const [business, setBusiness] = useState("Matcha & Crumb");
+  const { state, setDesign } = useStore();
+  const d = state.design;
+  const [business, setBusiness] = useState(d.business);
   const [email, setEmail] = useState("rina@matchaandcrumb.example");
   const [locations, setLocations] = useState(1);
   const [paying, setPaying] = useState(false);
@@ -201,7 +194,13 @@ function Checkout({
             <h3>Your business</h3>
             <label>
               Business name
-              <input value={business} onChange={(e) => setBusiness(e.target.value)} />
+              <input
+                value={business}
+                onChange={(e) => {
+                  setBusiness(e.target.value);
+                  setDesign({ business: e.target.value.slice(0, 32) });
+                }}
+              />
             </label>
             <label>
               Owner email
@@ -260,6 +259,10 @@ function Checkout({
               <span>{plan.blurb}</span>
             </div>
           </div>
+          <div className="tw-summary-pass">
+            <span className="tw-summary-label">Your card design</span>
+            <WalletPass stamps={Math.max(1, d.stamps - 2)} shopName={d.business} rewardName={d.reward} total={d.stamps} finish={d.finish} memberName="Guest" compact />
+          </div>
           <BillingToggle yearly={yearly} setYearly={setYearly} />
           <div className="tw-summary-lines">
             <div>
@@ -269,7 +272,9 @@ function Checkout({
               <span>${monthly}/mo</span>
             </div>
             <div>
-              <span>Countertop QR stand{locations > 1 ? "s" : ""}</span>
+              <span>
+                {d.stand === "brass" ? "Brushed brass" : "Matte black"} QR stand{locations > 1 ? "s" : ""}
+              </span>
               <span>Included</span>
             </div>
             <div>

@@ -2,7 +2,6 @@
 /** Pieces shared by the marketing page and the plans page: nav, footer, plan data. */
 import { useEffect, useState } from "react";
 import { BRAND_NAME } from "@/lib/config";
-import { Qr } from "./icons";
 import { useStore } from "./store";
 
 export type Plan = {
@@ -47,32 +46,53 @@ export function planPrice(p: Plan, yearly: boolean) {
 export function Wordmark() {
   return (
     <>
-      <span className="tw-logo-dot">
-        <Qr size={14} />
+      <span className="tw-emblem" aria-hidden>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+          <rect x="4" y="4" width="6" height="6" rx="1.5" />
+          <rect x="14" y="4" width="6" height="6" rx="1.5" />
+          <rect x="4" y="14" width="6" height="6" rx="1.5" />
+          <path d="M14 17h6M17 14v6" />
+        </svg>
       </span>
       {BRAND_NAME}
     </>
   );
 }
 
-export function SiteNav({ onHowItWorks, onFaq }: { onHowItWorks: () => void; onFaq: () => void }) {
+export type SectionId = "how" | "studio" | "faq";
+
+/** Go to a section of the marketing page, switching to that page first if needed. */
+export function useGoToSection() {
+  const { state, setView } = useStore();
+  return (id: SectionId) => {
+    const scroll = () => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (state.view === "marketing") scroll();
+    else {
+      setView("marketing");
+      setTimeout(scroll, 80);
+    }
+  };
+}
+
+export function SiteNav() {
   const { setView } = useStore();
+  const go = useGoToSection();
   return (
     <nav className="tw-nav">
       <button className="tw-wordmark" onClick={() => setView("marketing")}>
         <Wordmark />
       </button>
       <div className="tw-nav-links">
-        <button onClick={onHowItWorks}>How It Works</button>
-        <button onClick={() => setView("customer")}>Live Demo</button>
-        <button onClick={() => setView("plans")}>Pricing</button>
-        <button onClick={onFaq}>FAQ</button>
+        <button onClick={() => go("how")}>How It Works</button>
+        <button onClick={() => go("studio")}>Pass Studio</button>
+        <button onClick={() => setView("plans")}>Plans</button>
+        <button onClick={() => go("faq")}>FAQ</button>
       </div>
       <div className="tw-nav-cta">
         <button className="tw-pill tw-pill-ghost" onClick={() => setView("dashboard")}>
-          Log In
+          Owner Sign In
         </button>
-        <button className="tw-pill tw-pill-dark" onClick={() => setView("plans")}>
+        <button className="tw-pill tw-pill-gold" onClick={() => setView("plans")}>
           Get Started
         </button>
       </div>
@@ -80,10 +100,9 @@ export function SiteNav({ onHowItWorks, onFaq }: { onHowItWorks: () => void; onF
   );
 }
 
-type FooterLink = { label: string; go?: () => void };
-
-export function SiteFooter({ onHowItWorks }: { onHowItWorks: () => void }) {
+export function SiteFooter() {
   const { setView } = useStore();
+  const go = useGoToSection();
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -92,43 +111,39 @@ export function SiteFooter({ onHowItWorks }: { onHowItWorks: () => void }) {
     return () => clearTimeout(id);
   }, [toast]);
 
-  const cols: { title: string; links: FooterLink[] }[] = [
-    { title: "Product", links: [{ label: "How it works", go: onHowItWorks }, { label: "Pricing", go: () => setView("plans") }] },
-    { title: "Compare", links: [{ label: "Paper punch cards" }, { label: "All comparisons" }] },
-    { title: "Resources", links: [{ label: "Blog" }, { label: "Glossary" }, { label: "Punch card calculator" }, { label: "Local Favourites" }] },
-    {
-      title: "Company",
-      links: [{ label: "Contact us" }, { label: "Partners" }, { label: "Owner sign in", go: () => setView("dashboard") }, { label: "Privacy" }, { label: "Terms" }],
-    },
+  const links: { label: string; go: () => void }[] = [
+    { label: "How It Works", go: () => go("how") },
+    { label: "Pass Studio", go: () => go("studio") },
+    { label: "Plans", go: () => setView("plans") },
+    { label: "Owner Sign In", go: () => setView("dashboard") },
+    { label: "Privacy", go: () => setToast("The privacy page isn't part of the prototype yet.") },
+    { label: "Terms", go: () => setToast("The terms page isn't part of the prototype yet.") },
   ];
 
   return (
     <footer className="tw-footer">
-      <div className="tw-footer-top">
-        <div className="tw-footer-brand">
-          <span className="tw-wordmark">
-            <Wordmark />
-          </span>
-          <p>Apple Wallet punch cards for independent cafes. Scan to join, scan to stamp.</p>
+      <div className="tw-footer-inner">
+        <div className="tw-footer-row1">
+          <div>
+            <span className="tw-wordmark">
+              <Wordmark />
+            </span>
+            <p>Apple Wallet punch cards for independent cafes. Scan to join, scan to stamp.</p>
+          </div>
+          <button className="tw-pill tw-pill-gold tw-pill-lg" onClick={() => setView("plans")}>
+            Get Started
+          </button>
         </div>
-        <div className="tw-footer-cols">
-          {cols.map((c) => (
-            <div key={c.title}>
-              <h4>{c.title}</h4>
-              <ul>
-                {c.links.map((l) => (
-                  <li key={l.label}>
-                    <button onClick={l.go ?? (() => setToast(`"${l.label}" isn't part of the prototype yet.`))}>{l.label}</button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <div className="tw-footer-row2">
+          <nav>
+            {links.map((l) => (
+              <button key={l.label} onClick={l.go}>
+                {l.label}
+              </button>
+            ))}
+          </nav>
+          <span>© 2026 {BRAND_NAME}. Prototype with made-up data.</span>
         </div>
-      </div>
-      <div className="tw-footer-bottom">
-        <span>© 2026 {BRAND_NAME}. Prototype with made-up data.</span>
-        <span>Apple Wallet is a trademark of Apple Inc.</span>
       </div>
       {toast ? (
         <div className="tw-toast" role="status">
@@ -136,5 +151,18 @@ export function SiteFooter({ onHowItWorks }: { onHowItWorks: () => void }) {
         </div>
       ) : null}
     </footer>
+  );
+}
+
+export function BillingToggle({ yearly, setYearly }: { yearly: boolean; setYearly: (v: boolean) => void }) {
+  return (
+    <div className="tw-toggle" role="group" aria-label="Billing period">
+      <button className={!yearly ? "is-on" : ""} onClick={() => setYearly(false)}>
+        Monthly
+      </button>
+      <button className={yearly ? "is-on" : ""} onClick={() => setYearly(true)}>
+        Yearly <span className="tw-save">2 months free</span>
+      </button>
+    </div>
   );
 }

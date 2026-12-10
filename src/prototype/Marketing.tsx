@@ -1,282 +1,287 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BRAND_NAME } from "@/lib/config";
-import { Arrow, ArrowRight, Check, Chevron, Pin, Qr, Scan, Sparkle, Wallet } from "./icons";
-import { IPhone, QrCode, WalletPass } from "./phone";
-import { PLANS, SiteFooter, SiteNav, planPrice } from "./site";
-import { useStore } from "./store";
+import { ArrowRight, Chevron, Qr, Refresh, Scan, Wallet } from "./icons";
+import { IPhone, QrCode, WalletPass, type PassFinish } from "./phone";
+import { SiteFooter, SiteNav, useGoToSection } from "./site";
+import { STAMPS_NEEDED, useStore, type Design } from "./store";
 
 const FAQ = [
   {
-    q: "Do my customers need to download an app?",
-    a: "No. They scan the QR code on your counter with their iPhone camera, and one tap adds your punch card to Apple Wallet. It sits next to their boarding passes and payment cards.",
+    q: "Do my guests need to download an app?",
+    a: "No. They scan the QR plaque on your counter with their iPhone camera, and one tap adds your punch card to Apple Wallet.",
   },
   {
     q: "How do stamps get added?",
-    a: `At checkout, your staff open the ${BRAND_NAME} scanner on any phone or tablet and scan the QR code on the guest's Wallet pass. The stamp shows up on their pass a moment later.`,
-  },
-  {
-    q: "Can someone fake stamps?",
-    a: "Stamps are only added when your staff scan the guest's pass at checkout. Scanning the counter QR code only adds a card, never a stamp.",
+    a: `At checkout, staff scan the QR code on the guest's pass with the ${BRAND_NAME} scanner on any phone or tablet. The pass updates a moment later.`,
   },
   {
     q: "What do I need at the counter?",
-    a: "The QR stand we send you, plus any phone or tablet your staff already use. No reader, no new hardware, no POS change. We set it up with your team in person.",
+    a: "Just the engraved QR stand we send you, plus a phone or tablet your staff already use. We set it up with your team in person.",
   },
 ];
 
-export function scrollToSection(id: string) {
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+const FINISHES: { id: PassFinish; label: string }[] = [
+  { id: "espresso", label: "Espresso & Gold" },
+  { id: "alabaster", label: "Alabaster & Charcoal" },
+  { id: "sage", label: "Matcha Sage" },
+  { id: "obsidian", label: "Matte Obsidian" },
+];
+
+function slug(name: string) {
+  return (
+    name
+      .toLowerCase()
+      .replace(/&/g, "and")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "your-cafe"
+  );
 }
 
 export default function Marketing() {
-  const { state, setView } = useStore();
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [yearly, setYearly] = useState(false);
-
+  const go = useGoToSection();
   return (
     <div className="tw-mkt">
-      <SiteNav onHowItWorks={() => scrollToSection("how")} onFaq={() => scrollToSection("faq")} />
-
-      <header className="tw-hero" id="top">
-        <span className="tw-eyebrow">
-          <span className="tw-dot-live" /> QR + Apple Wallet loyalty for independent cafes
-        </span>
-        <h1 className="tw-hero-title">
-          Scan once.
-          <br />
-          <em>It lives in their Wallet.</em>
-        </h1>
-        <p className="tw-hero-sub">
-          Guests scan the QR code on your counter to add your punch card to Apple Wallet, with no app to download. At checkout,
-          your staff scan the pass and the new stamp appears on their phone.
-        </p>
-        <div className="tw-hero-actions">
-          <button className="tw-pill tw-pill-dark tw-pill-lg" onClick={() => setView("plans")}>
-            Get Started <ArrowRight size={16} />
-          </button>
-        </div>
-        <button className="tw-hero-link" onClick={() => setView("customer")}>
-          or try the live demo
-        </button>
-
-        <div className="tw-hero-stage">
-          <div className="tw-bubble tw-bubble-photo">
-            <div className="tw-photo" aria-hidden>
-              <div className="tw-photo-window" />
-              <div className="tw-photo-cup">
-                <div className="tw-photo-latte" />
-              </div>
-              <div className="tw-photo-plate" />
-            </div>
-            <span className="tw-photo-chip">
-              <Pin size={14} />
-            </span>
-            <span className="tw-photo-chip tw-photo-chip-b">
-              <Qr size={14} />
-            </span>
-            <div className="tw-photo-caption">
-              <strong>Matcha &amp; Crumb</strong>
-              <span>Capitol Hill · Seattle</span>
-            </div>
-          </div>
-
-          <div className="tw-bubble tw-bubble-notif">
-            <div className="tw-notif-icon">
-              <Wallet size={16} />
-            </div>
-            <div>
-              <div className="tw-notif-head">
-                <strong>Matcha &amp; Crumb</strong> <span>• Wallet · now</span>
-              </div>
-              <p>Stamp added: 7 of 8. One more for your free Ceremonial Matcha Latte.</p>
-            </div>
-          </div>
-
-          <div className="tw-bubble tw-bubble-tap">
-            <span className="tw-tap-ring">
-              <Scan size={18} />
-            </span>
-            <div>
-              <div className="tw-tap-title">QR Scanned at Checkout</div>
-              <div className="tw-tap-sub">
-                <Check size={13} /> +1 Stamp Added
-              </div>
-            </div>
-          </div>
-
-          <div className="tw-bubble tw-bubble-metric">
-            <div className="tw-metric-kicker">Repeat visits</div>
-            <div className="tw-metric-big">
-              +34%
-              <span className="tw-metric-arrow">
-                <Arrow size={14} />
-              </span>
-            </div>
-            <div className="tw-metric-bars" aria-hidden>
-              {[30, 42, 38, 55, 61, 74, 88].map((h, i) => (
-                <span key={i} style={{ height: `${h}%` }} className={i === 6 ? "is-on" : ""} />
-              ))}
-            </div>
-          </div>
-
-          <IPhone className="tw-hero-phone" dark>
-            <div className="tw-hero-screen tw-wallet-dark">
-              <div className="tw-wallet-title">
-                <span>Wallet</span>
-                <span className="tw-wallet-plus">+</span>
-              </div>
-              <WalletPass stamps={state.stamps} scanCount={state.scanCount} />
-            </div>
-          </IPhone>
-        </div>
-      </header>
-
-      <section className="tw-section" id="how">
-        <div className="tw-section-head">
-          <span className="tw-eyebrow">How it works</span>
-          <h2>
-            Scan. Stamp. <em>Return.</em>
-          </h2>
-          <p>Three moments, zero friction. Your guests already carry everything they need.</p>
-        </div>
-        <div className="tw-bento">
-          <article className="tw-bento-card tw-bento-a">
-            <span className="tw-step">01</span>
-            <h3>Scan the counter QR, add to Apple Wallet</h3>
-            <p>Guests point their iPhone camera at your countertop stand. One tap on &ldquo;Add&rdquo; and the punch card is in Apple Wallet. No app, no paper.</p>
-            <div className="tw-bento-visual tw-visual-stand" aria-hidden>
-              <div className="tw-stand">
-                <div className="tw-stand-face">
-                  <span className="tw-stand-qr">
-                    <QrCode value="https://tapwell.example/j/matcha-crumb" size={70} />
-                  </span>
-                  <span>Scan to join</span>
-                </div>
-              </div>
-            </div>
-          </article>
-          <article className="tw-bento-card tw-bento-b">
-            <span className="tw-step">02</span>
-            <h3>Show the pass at checkout</h3>
-            <p>Staff scan the QR code on the guest&rsquo;s Wallet pass with any phone or tablet. The stamp lands on the pass in seconds.</p>
-            <div className="tw-mini-stamps" aria-hidden>
-              {Array.from({ length: 8 }, (_, i) => (
-                <span key={i} className={i < 6 ? "is-on" : ""} />
-              ))}
-            </div>
-          </article>
-          <article className="tw-bento-card tw-bento-c tw-dark">
-            <span className="tw-step">03</span>
-            <h3>Come back for the reward</h3>
-            <p>Every time they open Wallet, the card shows how close they are. The free drink unlocks on the pass by itself.</p>
-            <div className="tw-mini-notif" aria-hidden>
-              <Sparkle size={14} /> Reward unlocked · Free Signature Drink
-            </div>
-          </article>
-          <article className="tw-bento-card tw-bento-d">
-            <div className="tw-stat-row">
-              <div>
-                <strong>0</strong>
-                <span>apps to download</span>
-              </div>
-              <div>
-                <strong>~10s</strong>
-                <span>to join at the counter</span>
-              </div>
-              <div>
-                <strong>1</strong>
-                <span>dashboard for every location</span>
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section className="tw-section" id="pricing">
-        <div className="tw-section-head">
-          <span className="tw-eyebrow">Pricing</span>
-          <h2>
-            Simple plans, <em>no contracts.</em>
-          </h2>
-          <p>Start with a 30-day pilot. We install the QR stand and train your team in person.</p>
-          <BillingToggle yearly={yearly} setYearly={setYearly} />
-        </div>
-        <div className="tw-plans">
-          {PLANS.map((p) => (
-            <article key={p.id} className={`tw-plan ${p.featured ? "tw-dark" : ""}`}>
-              {p.featured ? (
-                <span className="tw-plan-flag">
-                  <Sparkle size={12} /> Most popular
-                </span>
-              ) : null}
-              <h3>{p.name}</h3>
-              <p className="tw-plan-blurb">{p.blurb}</p>
-              <div className="tw-plan-price">
-                ${planPrice(p, yearly)}
-                <span>/mo per location</span>
-              </div>
-              <ul>
-                {p.features.map((f) => (
-                  <li key={f}>
-                    <Check size={15} /> {f}
-                  </li>
-                ))}
-              </ul>
-              <button className={`tw-pill ${p.featured ? "tw-pill-gold" : "tw-pill-dark"} tw-pill-block`} onClick={() => setView("plans")}>
-                Get Started
-              </button>
-            </article>
-          ))}
-        </div>
-        <p className="tw-fineprint">
-          <button onClick={() => setView("plans")}>Compare plans in detail →</button>
-        </p>
-      </section>
-
-      <section className="tw-section tw-section-narrow" id="faq">
-        <div className="tw-section-head">
-          <span className="tw-eyebrow">FAQ</span>
-          <h2>Good questions</h2>
-        </div>
-        <div className="tw-faq">
-          {FAQ.map((f, i) => (
-            <div key={f.q} className={`tw-faq-item ${openFaq === i ? "is-open" : ""}`}>
-              <button onClick={() => setOpenFaq(openFaq === i ? null : i)} aria-expanded={openFaq === i}>
-                {f.q}
-                <Chevron size={18} />
-              </button>
-              {openFaq === i ? <p>{f.a}</p> : null}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="tw-cta-band">
-        <h2>
-          Bring your regulars back, <em>one scan at a time.</em>
-        </h2>
-        <div className="tw-hero-actions">
-          <button className="tw-pill tw-pill-gold tw-pill-lg" onClick={() => setView("plans")}>
-            Get Started <ArrowRight size={16} />
-          </button>
-        </div>
-      </section>
-
-      <SiteFooter onHowItWorks={() => scrollToSection("how")} />
+      <SiteNav />
+      <Hero onCustomize={() => go("studio")} />
+      <Studio />
+      <Steps />
+      <Faq />
+      <SiteFooter />
     </div>
   );
 }
 
-export function BillingToggle({ yearly, setYearly }: { yearly: boolean; setYearly: (v: boolean) => void }) {
+function Hero({ onCustomize }: { onCustomize: () => void }) {
+  const { state, setView, scan, redeem } = useStore();
+  const [scanning, setScanning] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const full = state.stamps >= STAMPS_NEEDED;
+
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
+
+  const test = () => {
+    if (scanning) return;
+    if (full) {
+      redeem();
+      return;
+    }
+    setScanning(true);
+    timer.current = setTimeout(() => {
+      setScanning(false);
+      scan();
+    }, 850);
+  };
+
   return (
-    <div className="tw-toggle" role="group" aria-label="Billing period">
-      <button className={!yearly ? "is-on" : ""} onClick={() => setYearly(false)}>
-        Monthly
-      </button>
-      <button className={yearly ? "is-on" : ""} onClick={() => setYearly(true)}>
-        Yearly <span className="tw-save">2 months free</span>
-      </button>
+    <header className="tw-hero2" id="top">
+      <div className="tw-hero2-inner">
+        <div className="tw-hero2-copy">
+          <span className="tw-kicker">QR + Apple Wallet loyalty</span>
+          <h1>
+            Turn first-time guests into daily regulars<span className="tw-gold">—right inside Apple Wallet.</span>
+          </h1>
+          <p>
+            Guests scan your countertop QR plaque to add your branded punch card in seconds. No app downloads, no paper cards.
+          </p>
+          <div className="tw-hero2-actions">
+            <button className="tw-pill tw-pill-gold tw-pill-lg" onClick={() => setView("plans")}>
+              Get Started <ArrowRight size={16} />
+            </button>
+            <button className="tw-text-link" onClick={onCustomize}>
+              Customize a pass ↓
+            </button>
+          </div>
+        </div>
+
+        <div className="tw-hero2-phone">
+          <IPhone dark>
+            <div className="tw-wallet">
+              <div className="tw-wallet-bar">
+                <span className="tw-wallet-bar-done">Done</span>
+                <span className="tw-wallet-more">•••</span>
+              </div>
+              <div className="tw-wallet-front">
+                <WalletPass stamps={state.stamps} scanCount={state.scanCount} scanning={scanning} />
+              </div>
+            </div>
+          </IPhone>
+          <button className="tw-test-scan" onClick={test} disabled={scanning}>
+            {full ? <Refresh size={15} /> : <Scan size={15} />}
+            {scanning ? "Scanning…" : full ? "Redeem & reset" : "Test QR Scan +1"}
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function Studio() {
+  const { state, setDesign, setView } = useStore();
+  const d = state.design;
+  const set = (patch: Partial<Design>) => setDesign(patch);
+
+  return (
+    <section className="tw-section" id="studio">
+      <div className="tw-section-head tw-head-left">
+        <span className="tw-kicker tw-kicker-dark">Live Pass Studio</span>
+        <h2>Design your card in a minute.</h2>
+        <p>Change anything on the left. The Wallet pass and your countertop stand update as you go.</p>
+      </div>
+
+      <div className="tw-studio">
+        <div className="tw-studio-form">
+          <label className="tw-field">
+            <span>Business name</span>
+            <input value={d.business} maxLength={32} onChange={(e) => set({ business: e.target.value })} />
+          </label>
+          <label className="tw-field">
+            <span>Reward goal</span>
+            <input value={d.reward} maxLength={40} onChange={(e) => set({ reward: e.target.value })} />
+          </label>
+          <div className="tw-field">
+            <span>Stamps required</span>
+            <div className="tw-seg-pills" role="group" aria-label="Stamps required">
+              {([6, 8, 10] as const).map((n) => (
+                <button key={n} className={d.stamps === n ? "is-on" : ""} onClick={() => set({ stamps: n })}>
+                  {n}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="tw-field">
+            <span>Card finish</span>
+            <div className="tw-swatches" role="group" aria-label="Card finish">
+              {FINISHES.map((f) => (
+                <button key={f.id} className={`tw-swatch ${d.finish === f.id ? "is-on" : ""}`} onClick={() => set({ finish: f.id })} title={f.label}>
+                  <i className={`tw-swatch-chip tw-chip-${f.id}`} />
+                  <small>{f.label}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="tw-field">
+            <span>Countertop stand finish</span>
+            <div className="tw-seg-pills" role="group" aria-label="Stand finish">
+              <button className={d.stand === "brass" ? "is-on" : ""} onClick={() => set({ stand: "brass" })}>
+                Brushed Brass
+              </button>
+              <button className={d.stand === "black" ? "is-on" : ""} onClick={() => set({ stand: "black" })}>
+                Matte Black
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="tw-studio-preview">
+          <div className="tw-studio-stage">
+            <div className="tw-studio-pass">
+              <span className="tw-preview-label">Apple Wallet pass</span>
+              <WalletPass
+                stamps={Math.max(1, d.stamps - 3)}
+                shopName={d.business}
+                rewardName={d.reward}
+                total={d.stamps}
+                finish={d.finish}
+                memberName="Guest"
+                passId="PREVIEW-0001"
+              />
+            </div>
+            <div className="tw-studio-stand-wrap">
+              <span className="tw-preview-label">Countertop stand</span>
+              <Stand name={d.business} finish={d.stand} />
+            </div>
+          </div>
+          <button className="tw-pill tw-pill-dark tw-pill-lg" onClick={() => setView("plans")}>
+            Use This Design <ArrowRight size={16} /> Get Started
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Stand({ name, finish }: { name: string; finish: "brass" | "black" }) {
+  return (
+    <div className={`tw-plaque tw-plaque-${finish}`} aria-label={`${finish === "brass" ? "Brushed brass" : "Matte black"} QR stand`}>
+      <div className="tw-plaque-face">
+        <span className="tw-plaque-name">{name || "Your Cafe"}</span>
+        <span className="tw-plaque-qr">
+          <QrCode value={`https://tapwell.example/j/${slug(name)}`} size={92} />
+        </span>
+        <span className="tw-plaque-cta">Scan to join · Apple Wallet</span>
+      </div>
+      <div className="tw-plaque-base" />
     </div>
+  );
+}
+
+function Steps() {
+  const cards = [
+    {
+      icon: Qr,
+      title: "Engraved Countertop QR Stand",
+      body: "A solid stand engraved with your name and QR code ships with every plan. No printed paper signs that curl or fade.",
+    },
+    {
+      icon: Wallet,
+      title: "2-Second Apple Wallet Add",
+      body: "Guests scan with the camera, Safari opens, and one tap saves the card. There is no app to download.",
+    },
+    {
+      icon: Refresh,
+      title: "Automatic Stamp & Reward Updates",
+      body: "Staff scan the pass at checkout and it updates on the guest's phone. When the card fills up, the reward unlocks by itself.",
+    },
+  ];
+  return (
+    <section className="tw-section" id="how">
+      <div className="tw-section-head tw-head-left">
+        <span className="tw-kicker tw-kicker-dark">How it works</span>
+        <h2>Scan. Stamp. Return.</h2>
+      </div>
+      <div className="tw-steps3">
+        {cards.map(({ icon: Icon, title, body }, i) => (
+          <article key={title} className="tw-step-card">
+            <div className="tw-step-top">
+              <span className="tw-step-icon">
+                <Icon size={20} />
+              </span>
+              <span className="tw-step-n">0{i + 1}</span>
+            </div>
+            <h3>{title}</h3>
+            <p>{body}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Faq() {
+  const [open, setOpen] = useState<number | null>(null);
+  return (
+    <section className="tw-section tw-section-narrow" id="faq">
+      <div className="tw-section-head tw-head-left">
+        <span className="tw-kicker tw-kicker-dark">FAQ</span>
+        <h2>Questions, answered.</h2>
+      </div>
+      <div className="tw-faq">
+        {FAQ.map((f, i) => (
+          <div key={f.q} className={`tw-faq-item ${open === i ? "is-open" : ""}`}>
+            <button onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}>
+              {f.q}
+              <Chevron size={18} />
+            </button>
+            {open === i ? <p>{f.a}</p> : null}
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

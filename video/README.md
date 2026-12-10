@@ -17,3 +17,18 @@ npx remotion render TapwellExplainer out/tapwell-explainer.mp4
 - `src/theme.ts`: colors, fonts, spring settings.
 - `src/scenes/`: Scene 1 (hook), Scene 2 (scan & stamp), Scene 3 (payoff).
 - `src/components/`: headline, paper card, QR stand, phone, Wallet pass, stamps, notification, brand lockup.
+
+## Cafe Reels (9:16, 1080x1920)
+
+Three vertical Reels live in `src/reels/` (`Reel1-WhatItIs`, `Reel2-HowItWorks`, `Reel3-WhyCafes`).
+Each Reel's voiceover lines, captions and beat timings are in `src/reels/reelN/script.ts`.
+Voiceover scripts and render commands: `reels-voiceover-scripts.md`.
+
+```bash
+npx remotion render Reel1-WhatItIs out/reel1.mp4
+npx remotion render Reel2-HowItWorks out/reel2.mp4
+npx remotion render Reel3-WhyCafes out/reel3.mp4
+```
+
+Add `--props='{"voiceover":"reel1.mp3","showSafeArea":false}'` once the MP3 is in `public/`.
+Set `"showSafeArea": true` in Studio to see the Instagram-safe box.

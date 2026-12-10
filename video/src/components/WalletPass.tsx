@@ -4,7 +4,10 @@ import { QrPattern } from "./QrPattern";
 import { Stamp } from "./Stamp";
 
 /** Apple Wallet-style loyalty pass for the generic shop "Matcha & Crumb". */
-export const WalletPass: React.FC<{ stampTimes: number[] }> = ({ stampTimes }) => {
+export const WalletPass: React.FC<{ stampTimes: number[]; member?: string }> = ({
+  stampTimes,
+  member = "Maya C.",
+}) => {
   const frame = useCurrentFrame();
   const filled = stampTimes.filter((t) => frame >= t).length;
   const total = stampTimes.length;
@@ -103,7 +106,7 @@ export const WalletPass: React.FC<{ stampTimes: number[] }> = ({ stampTimes }) =
       <div style={{ display: "flex", justifyContent: "space-between", marginTop: 22 }}>
         <div>
           <div style={label}>MEMBER</div>
-          <div style={{ fontSize: 17, fontWeight: 500, marginTop: 3 }}>Maya C.</div>
+          <div style={{ fontSize: 17, fontWeight: 500, marginTop: 3 }}>{member}</div>
         </div>
         <div style={{ textAlign: "right" }}>
           <div style={label}>REWARD</div>

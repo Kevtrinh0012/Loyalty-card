@@ -10,7 +10,8 @@ export const QrStand: React.FC<{
   exitAt: number;
   scanStart: number;
   scanEnd: number;
-}> = ({ enterAt, exitAt, scanStart, scanEnd }) => {
+  showCaption?: boolean;
+}> = ({ enterAt, exitAt, scanStart, scanEnd, showCaption = true }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const inP = spring({ frame: frame - enterAt, fps, config: SMOOTH, durationInFrames: 28 });
@@ -128,11 +129,11 @@ export const QrStand: React.FC<{
           }}
         />
       </div>
-      <div style={{ fontFamily: FONTS.sans, color: COLORS.slate, fontSize: 26, lineHeight: 1.5, paddingBottom: 54, whiteSpace: "nowrap" }}>
+      {showCaption ? <div style={{ fontFamily: FONTS.sans, color: COLORS.slate, fontSize: 26, lineHeight: 1.5, paddingBottom: 54, whiteSpace: "nowrap" }}>
         Customers scan the counter QR.
         <br />
         <span style={{ color: COLORS.text }}>The card saves to Apple Wallet.</span>
-      </div>
+      </div> : null}
     </div>
   );
 };

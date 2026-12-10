@@ -1,8 +1,9 @@
 "use client";
 import { useMemo, useState, type FormEvent } from "react";
 import { BRAND_NAME } from "@/lib/config";
-import { Arrow, Clock, Close, Filter, Gear, Grid, Info, Matcha, More, Pin, Plus, Qr, Search, Sort, Sparkle, Store, Users, Wallet } from "./icons";
-import { AVG_TICKET, LOCATIONS, STAMPS_NEEDED, useStore, type Column, type Customer, type Location } from "./store";
+import { Arrow, Clock, Scan, Close, Filter, Gear, Grid, Info, Matcha, More, Pin, Plus, Qr, Search, Sort, Sparkle, Store, Users, Wallet } from "./icons";
+import { QrPanel, StaffScanner } from "./scanner";
+import { AVG_TICKET, LOCATIONS, useStore, type Column, type Customer, type Location } from "./store";
 
 const NAV = [
   { key: "Dashboard", icon: Grid },
@@ -21,8 +22,8 @@ const COLUMNS: { key: Column; title: string }[] = [
 ];
 
 const STAFF = [
-  { initials: "RS", name: "Rina S.", role: "Owner", tone: "#d97706" },
-  { initials: "JT", name: "Jonah T.", role: "Manager", tone: "#047857" },
+  { initials: "RS", name: "Rina S.", role: "Owner", tone: "#c8a464" },
+  { initials: "JT", name: "Jonah T.", role: "Manager", tone: "#143d30" },
   { initials: "AL", name: "Ava L.", role: "Barista", tone: "#475569" },
 ];
 
@@ -40,7 +41,8 @@ function initials(name: string | null) {
 }
 
 export default function Dashboard() {
-  const { state, setView, issuePass } = useStore();
+  const { state, setView, issuePass, setScanner } = useStore();
+  const total = state.design.stamps;
   const [explainOpen, setExplainOpen] = useState(true);
   const [nav, setNav] = useState<string>("Dashboard");
   const [location, setLocation] = useState<Location | "All locations">("All locations");
@@ -50,6 +52,7 @@ export default function Dashboard() {
   const [rewardOnly, setRewardOnly] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [issueOpen, setIssueOpen] = useState(false);
+  const [setupHidden, setSetupHidden] = useState(false);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -57,14 +60,14 @@ export default function Dashboard() {
       (c) =>
         (location === "All locations" || c.location === location) &&
         (!q || (c.name ?? "anonymous").toLowerCase().includes(q) || c.passId.toLowerCase().includes(q)) &&
-        (!rewardOnly || c.stamps >= STAMPS_NEEDED - 1),
+        (!rewardOnly || c.stamps >= total - 1),
     );
     if (sort === "Name") list = [...list].sort((a, b) => (a.name ?? "~").localeCompare(b.name ?? "~"));
     if (sort === "Most stamps") list = [...list].sort((a, b) => b.stamps - a.stamps);
     // keep the hero card first in its column for "Last scan": it is the one being demoed
     if (sort === "Last scan") list = [...list].sort((a, b) => Number(!!b.hero) - Number(!!a.hero));
     return list;
-  }, [state.customers, location, query, sort, rewardOnly]);
+  }, [state.customers, location, query, sort, rewardOnly, total]);
 
   const filtering = location !== "All locations" || !!query.trim() || rewardOnly;
 
@@ -83,7 +86,7 @@ export default function Dashboard() {
             <Matcha size={18} />
           </span>
           <div>
-            <strong>Matcha &amp; Crumb</strong>
+            <strong>{state.design.business || "Your cafe"}</strong>
             <span>Studio plan</span>
           </div>
         </div>
@@ -105,7 +108,7 @@ export default function Dashboard() {
           </button>
           {LOCATIONS.map((l, i) => (
             <button key={l} className={location === l ? "is-on" : ""} onClick={() => setLocation(l)}>
-              <span className="tw-loc-dot" style={{ background: ["#047857", "#d97706", "#475569"][i] }} />
+              <span className="tw-loc-dot" style={{ background: ["#143d30", "#c8a464", "#475569"][i] }} />
               {l}
             </button>
           ))}
@@ -124,7 +127,7 @@ export default function Dashboard() {
             </span>
           </div>
           <div className="tw-side-me">
-            <span className="tw-avatar" style={{ background: "#d97706" }}>
+            <span className="tw-avatar" style={{ background: "#c8a464" }}>
               RS
             </span>
             <div>
@@ -136,7 +139,9 @@ export default function Dashboard() {
       </aside>
 
       <main className="tw-dash-main">
-        {nav !== "Dashboard" ? (
+        {nav === "QR Codes & Stands" ? (
+          <QrPanel onBack={() => setNav("Dashboard")} />
+        ) : nav !== "Dashboard" ? (
           <section className="tw-empty-state">
             <span className="tw-empty-icon">
               <Sparkle size={22} />
@@ -202,8 +207,11 @@ export default function Dashboard() {
                   <button className={`tw-pill tw-pill-light ${explainOpen ? "is-active" : ""}`} onClick={() => setExplainOpen(!explainOpen)}>
                     <Info size={15} /> How we track this
                   </button>
-                  <button className="tw-pill tw-pill-dark" onClick={() => setIssueOpen(true)}>
+                  <button className="tw-pill tw-pill-light" onClick={() => setIssueOpen(true)}>
                     <Plus size={15} /> Issue Pass
+                  </button>
+                  <button className="tw-pill tw-pill-gold" onClick={() => setScanner(true)}>
+                    <Scan size={15} /> Open Staff QR Scanner
                   </button>
                 </div>
               </div>
@@ -232,6 +240,8 @@ export default function Dashboard() {
                 />
               </div>
             </section>
+
+            {state.onboarded && !setupHidden ? <QrPanel compact onHide={() => setSetupHidden(true)} /> : null}
 
             {explainOpen ? <TrackingExplainer onClose={() => setExplainOpen(false)} /> : null}
 
@@ -262,6 +272,8 @@ export default function Dashboard() {
         )}
       </main>
 
+      {state.scannerOpen ? <StaffScanner /> : null}
+
       {issueOpen ? (
         <IssueDialog
           onClose={() => setIssueOpen(false)}
@@ -276,9 +288,10 @@ export default function Dashboard() {
 }
 
 function StampDots({ stamps, dark = false }: { stamps: number; dark?: boolean }) {
+  const total = useStore().state.design.stamps;
   return (
     <span className={`tw-dots ${dark ? "is-dark" : ""}`}>
-      {Array.from({ length: STAMPS_NEEDED }, (_, i) => (
+      {Array.from({ length: total }, (_, i) => (
         <span key={i} className={i < stamps ? "is-on" : ""} />
       ))}
     </span>
@@ -286,6 +299,7 @@ function StampDots({ stamps, dark = false }: { stamps: number; dark?: boolean })
 }
 
 function CustomerCard({ c }: { c: Customer }) {
+  const total = useStore().state.design.stamps;
   return (
     <article className="tw-ccard">
       <div className="tw-ccard-top">
@@ -300,7 +314,7 @@ function CustomerCard({ c }: { c: Customer }) {
       <div className="tw-ccard-foot">
         <StampDots stamps={c.stamps} />
         <span className="tw-ccard-stamps">
-          {c.stamps}/{STAMPS_NEEDED}
+          {Math.min(c.stamps, total)}/{total}
         </span>
       </div>
       <div className="tw-ccard-id">{c.passId}</div>
@@ -309,6 +323,7 @@ function CustomerCard({ c }: { c: Customer }) {
 }
 
 function HeroCard({ c, onView }: { c: Customer; onView: () => void }) {
+  const total = useStore().state.design.stamps;
   return (
     <article className="tw-ccard tw-ccard-hero">
       <div className="tw-ccard-top">
@@ -330,7 +345,7 @@ function HeroCard({ c, onView }: { c: Customer; onView: () => void }) {
       <div className="tw-ccard-foot">
         <StampDots stamps={c.stamps} dark />
         <span className="tw-ccard-stamps">
-          {c.stamps}/{STAMPS_NEEDED}
+          {Math.min(c.stamps, total)}/{total}
         </span>
       </div>
       <div className="tw-ccard-id">Pass ID · {c.passId}</div>
@@ -396,7 +411,7 @@ function GaugeWidget({ value }: { value: number }) {
               y1={cy - r1 * Math.sin(a)}
               x2={cx + r2 * Math.cos(a)}
               y2={cy - r2 * Math.sin(a)}
-              stroke={i <= on ? (i === on ? "#d97706" : "#0b132b") : "#e2e8f0"}
+              stroke={i <= on ? (i === on ? "#c8a464" : "#0b132b") : "#e2e8f0"}
               strokeWidth={i === on ? 3.2 : 2.2}
               strokeLinecap="round"
             />

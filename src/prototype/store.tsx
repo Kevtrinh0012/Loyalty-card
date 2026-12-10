@@ -6,8 +6,9 @@
  */
 import { createContext, useContext, useMemo, useReducer, type ReactNode } from "react";
 
+/** Default stamps per card; the live value is state.design.stamps */
 export const STAMPS_NEEDED = 8;
-export const REWARD_NAME = "Free Signature Drink";
+export const REWARD_NAME = "Free Ceremonial Matcha Latte";
 export const SHOP_NAME = "Matcha & Crumb";
 /** Owner-entered average ticket, used to estimate revenue when no POS is connected */
 export const AVG_TICKET = 7.25;
@@ -37,8 +38,7 @@ export type Design = {
   business: string;
   reward: string;
   stamps: 6 | 8 | 10;
-  finish: "navy" | "porcelain" | "graphite" | "sage";
-  stand: "brass" | "black";
+  finish: "navy" | "forest" | "espresso" | "slate";
 };
 
 export const DEFAULT_DESIGN: Design = {
@@ -46,13 +46,35 @@ export const DEFAULT_DESIGN: Design = {
   reward: "Free Ceremonial Matcha Latte",
   stamps: 8,
   finish: "navy",
-  stand: "brass",
 };
+
+/** Where the sign-in modal sends the owner once they're in */
+export type AuthIntent = "signin" | "signup";
+
+/**
+ * The lock-screen text Apple Wallet shows when a pass field changes. In the real
+ * pass this is the stamps field's changeMessage, filled in by our server.
+ */
+export function changeMessage(stamps: number, total: number, reward: string): string {
+  const r = reward.replace(/^free\s+/i, "");
+  if (stamps <= 0) return `Reward redeemed. Enjoy! Your card starts fresh at 0 of ${total}.`;
+  if (stamps >= total) return `Card complete! Your free ${r} is ready. Show this pass at checkout.`;
+  const left = total - stamps;
+  return `Stamp ${stamps} of ${total} added! ${left === 1 ? "One more visit" : `${left} more visits`} for your free ${r}.`;
+}
 
 type State = {
   view: View;
-  /** the pass a visitor designed in the Pass Studio; carried into checkout */
+  /** the pass design, set in onboarding ("Customize Your Pass") */
   design: Design;
+  /** sign-in modal: closed, or open with what happens after */
+  auth: AuthIntent | null;
+  signedIn: boolean;
+  /** true once the owner finished checkout + pass setup */
+  onboarded: boolean;
+  scannerOpen: boolean;
+  /** bumps when a lock-screen changeMessage alert fires (stamp or redeem) */
+  alertCount: number;
   stamps: number;
   rewardsEarned: number;
   /** increments on every stamp so the newest stamp can animate */
@@ -74,6 +96,10 @@ type State = {
 type Action =
   | { type: "setView"; view: View }
   | { type: "setDesign"; patch: Partial<Design> }
+  | { type: "openAuth"; intent: AuthIntent | null }
+  | { type: "signIn" }
+  | { type: "finishOnboarding"; patch: Partial<Design> }
+  | { type: "scanner"; open: boolean }
   | { type: "scan"; time: string }
   | { type: "redeem"; time: string }
   | { type: "issuePass"; name: string | null; location: Location; time: string }
@@ -103,6 +129,11 @@ const initialCustomers: Customer[] = [
 export const initialState: State = {
   view: "marketing",
   design: DEFAULT_DESIGN,
+  auth: null,
+  signedIn: false,
+  onboarded: false,
+  scannerOpen: false,
+  alertCount: 0,
   stamps: 7,
   rewardsEarned: 2,
   scanCount: 0,
@@ -119,9 +150,8 @@ export const initialState: State = {
   nextId: 100,
 };
 
-function columnForHero(stamps: number, justRedeemed: boolean): Column {
-  if (justRedeemed) return "redeemed";
-  if (stamps >= STAMPS_NEEDED - 1) return "oneAway";
+function columnForHero(stamps: number, needed: number): Column {
+  if (stamps >= needed - 1) return "oneAway";
   return "active";
 }
 
@@ -134,17 +164,35 @@ function reducer(state: State, action: Action): State {
     case "setView":
       return { ...state, view: action.view };
     case "setDesign":
-      return { ...state, design: { ...state.design, ...action.patch } };
+    case "finishOnboarding": {
+      const design = { ...state.design, ...action.patch };
+      const stamps = Math.min(state.stamps, design.stamps);
+      return {
+        ...state,
+        design,
+        stamps,
+        onboarded: action.type === "finishOnboarding" ? true : state.onboarded,
+        customers: updateHero(state.customers, () => ({ stamps, column: columnForHero(stamps, design.stamps) })),
+      };
+    }
+    case "openAuth":
+      return { ...state, auth: action.intent };
+    case "signIn":
+      return { ...state, signedIn: true, auth: null };
+    case "scanner":
+      return { ...state, scannerOpen: action.open };
     case "scan": {
-      if (state.stamps >= STAMPS_NEEDED) return state; // card full: redeem first
+      const needed = state.design.stamps;
+      if (state.stamps >= needed) return state; // card full: redeem first
       const stamps = state.stamps + 1;
-      const full = stamps >= STAMPS_NEEDED;
+      const full = stamps >= needed;
       const weekStamps = [...state.weekStamps];
       weekStamps[4] += 1;
       return {
         ...state,
         stamps,
         scanCount: state.scanCount + 1,
+        alertCount: state.alertCount + 1,
         weekStamps,
         repeatVisits30d: state.repeatVisits30d + 1,
         customers: updateHero(state.customers, (c) => ({
@@ -152,21 +200,22 @@ function reducer(state: State, action: Action): State {
           visits: c.visits + 1,
           lastScan: action.time,
           rewardReady: full,
-          column: columnForHero(stamps, false),
+          column: columnForHero(stamps, needed),
         })),
-        liveEvent: full ? `Maya Chen's pass unlocked a ${REWARD_NAME}` : `Checkout scan · Maya Chen · stamp ${stamps}/${STAMPS_NEEDED}`,
+        liveEvent: full ? `Maya Chen's pass unlocked a ${state.design.reward}` : `Checkout scan · Maya Chen · stamp ${stamps}/${needed}`,
         nextId: state.nextId + 1,
       };
     }
     case "redeem": {
-      if (state.stamps < STAMPS_NEEDED) return state;
+      if (state.stamps < state.design.stamps) return state;
       return {
         ...state,
         stamps: 0,
+        alertCount: state.alertCount + 1,
         rewardsEarned: state.rewardsEarned + 1,
         repeatRate: Math.min(99, state.repeatRate + 1),
         customers: updateHero(state.customers, () => ({ stamps: 0, rewardReady: false, column: "redeemed", lastScan: action.time })),
-        liveEvent: `Maya Chen redeemed a ${REWARD_NAME}`,
+        liveEvent: `Maya Chen redeemed a ${state.design.reward}`,
         nextId: state.nextId + 1,
       };
     }
@@ -195,7 +244,18 @@ function reducer(state: State, action: Action): State {
       };
     }
     case "reset":
-      return { ...initialState, view: state.view, design: state.design };
+      return {
+        ...initialState,
+        view: state.view,
+        design: state.design,
+        signedIn: state.signedIn,
+        onboarded: state.onboarded,
+        stamps: Math.min(initialState.stamps, state.design.stamps),
+        customers: updateHero(initialState.customers, () => ({
+          stamps: Math.min(initialState.stamps, state.design.stamps),
+          column: columnForHero(Math.min(initialState.stamps, state.design.stamps), state.design.stamps),
+        })),
+      };
   }
 }
 
@@ -203,6 +263,10 @@ type Ctx = {
   state: State;
   setView: (v: View) => void;
   setDesign: (patch: Partial<Design>) => void;
+  openAuth: (intent: AuthIntent | null) => void;
+  signIn: () => void;
+  finishOnboarding: (patch: Partial<Design>) => void;
+  setScanner: (open: boolean) => void;
   scan: () => void;
   redeem: () => void;
   issuePass: (name: string | null, location: Location) => void;
@@ -226,6 +290,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (typeof window !== "undefined") window.scrollTo({ top: 0 });
       },
       setDesign: (patch) => dispatch({ type: "setDesign", patch }),
+      openAuth: (intent) => dispatch({ type: "openAuth", intent }),
+      signIn: () => dispatch({ type: "signIn" }),
+      finishOnboarding: (patch) => {
+        dispatch({ type: "finishOnboarding", patch });
+        dispatch({ type: "setView", view: "dashboard" });
+        if (typeof window !== "undefined") window.scrollTo({ top: 0 });
+      },
+      setScanner: (open) => dispatch({ type: "scanner", open }),
       scan: () => dispatch({ type: "scan", time: nowLabel() }),
       redeem: () => dispatch({ type: "redeem", time: nowLabel() }),
       issuePass: (name, location) => dispatch({ type: "issuePass", name, location, time: nowLabel() }),

@@ -19,7 +19,7 @@ export const PLANS: Plan[] = [
     name: "Starter",
     price: 49,
     blurb: "One location, everything you need to bring regulars back.",
-    features: ["Apple Wallet punch card", "Countertop QR stand included", "Staff scanner on any phone or tablet", "Owner dashboard + monthly recap"],
+    features: ["Apple Wallet punch card", "Printable Join QR (PDF & PNG)", "Staff scanner in the browser", "Free in-person setup + staff training"],
   },
   {
     id: "studio",
@@ -27,7 +27,7 @@ export const PLANS: Plan[] = [
     price: 79,
     featured: true,
     blurb: "For busy cafes that want to win back quiet regulars.",
-    features: ["Everything in Starter", "Pass update messages to all guests", "Comeback offers for lapsed guests", "In-person staff training"],
+    features: ["Everything in Starter", "Lock-screen messages to all guests", "Comeback offers for lapsed guests", "Monthly money recap"],
   },
   {
     id: "collective",
@@ -74,9 +74,24 @@ export function useGoToSection() {
   };
 }
 
+/**
+ * Get Started and Owner Sign In open the sign-in modal first (Google or a magic
+ * link). Once signed in they go straight on: Get Started to Plans, Owner Sign In
+ * to the dashboard.
+ */
+export function useAccountActions() {
+  const { state, setView, openAuth } = useStore();
+  return {
+    getStarted: () => (state.signedIn ? setView("plans") : openAuth("signup")),
+    ownerSignIn: () => (state.signedIn ? setView("dashboard") : openAuth("signin")),
+    signedIn: state.signedIn,
+  };
+}
+
 export function SiteNav() {
   const { setView } = useStore();
   const go = useGoToSection();
+  const { getStarted, ownerSignIn, signedIn } = useAccountActions();
   return (
     <nav className="tw-nav">
       <button className="tw-wordmark" onClick={() => setView("marketing")}>
@@ -88,10 +103,10 @@ export function SiteNav() {
         <button onClick={() => go("faq")}>FAQ</button>
       </div>
       <div className="tw-nav-cta">
-        <button className="tw-pill tw-pill-ghost" onClick={() => setView("dashboard")}>
-          Owner Sign In
+        <button className="tw-pill tw-pill-ghost" onClick={ownerSignIn}>
+          {signedIn ? "Dashboard" : "Owner Sign In"}
         </button>
-        <button className="tw-pill tw-pill-gold" onClick={() => setView("plans")}>
+        <button className="tw-pill tw-pill-gold" onClick={getStarted}>
           Get Started
         </button>
       </div>
@@ -102,6 +117,7 @@ export function SiteNav() {
 export function SiteFooter() {
   const { setView } = useStore();
   const go = useGoToSection();
+  const { getStarted, ownerSignIn } = useAccountActions();
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -114,7 +130,7 @@ export function SiteFooter() {
     { label: "How It Works", go: () => go("how") },
     { label: "Plans", go: () => setView("plans") },
     { label: "FAQ", go: () => go("faq") },
-    { label: "Owner Sign In", go: () => setView("dashboard") },
+    { label: "Owner Sign In", go: ownerSignIn },
     { label: "Privacy", go: () => setToast("The privacy page isn't part of the prototype yet.") },
     { label: "Terms", go: () => setToast("The terms page isn't part of the prototype yet.") },
   ];
@@ -129,7 +145,7 @@ export function SiteFooter() {
             </span>
             <p>Apple Wallet punch cards for independent cafes. Scan to join, scan to stamp.</p>
           </div>
-          <button className="tw-pill tw-pill-gold tw-pill-lg" onClick={() => setView("plans")}>
+          <button className="tw-pill tw-pill-gold tw-pill-lg" onClick={getStarted}>
             Get Started
           </button>
         </div>
@@ -160,7 +176,7 @@ export function BillingToggle({ yearly, setYearly }: { yearly: boolean; setYearl
         Monthly
       </button>
       <button className={yearly ? "is-on" : ""} onClick={() => setYearly(true)}>
-        Yearly <span className="tw-save">2 months free</span>
+        Yearly <span className="tw-save">2 months free + free acrylic stand</span>
       </button>
     </div>
   );

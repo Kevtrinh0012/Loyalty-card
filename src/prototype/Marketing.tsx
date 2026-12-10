@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { BRAND_NAME } from "@/lib/config";
-import { ArrowRight, Chevron, Qr, Refresh, Scan, Wallet } from "./icons";
-import { IPhone, WalletDeck, WalletHeader, WalletPass } from "./phone";
-import { SiteFooter, SiteNav } from "./site";
-import { STAMPS_NEEDED, useStore } from "./store";
+import { ArrowRight, Check, Chevron, Qr, Refresh, Scan, Wallet } from "./icons";
+import { IPhone, LockAlert, WalletDeck, WalletHeader, WalletPass } from "./phone";
+import { SiteFooter, SiteNav, useAccountActions } from "./site";
+import { changeMessage, useStore } from "./store";
 
 const FAQ = [
   {
@@ -21,7 +21,7 @@ const FAQ = [
   },
   {
     q: "What hardware do I need at the counter?",
-    a: "Just the engraved QR stand we send you, plus any phone or tablet with a camera that your staff already use. No card readers, no special terminal.",
+    a: "Just your Join QR, printed for free or on an optional acrylic, walnut or brass countertop stand, plus any phone or tablet with a camera that your staff already use. No card readers, no special terminal.",
   },
   {
     q: "Does this work for Android users too, or just iPhone?",
@@ -29,7 +29,7 @@ const FAQ = [
   },
   {
     q: "How fast can we launch after signing up?",
-    a: "Usually within a week. We set up your card design and reward the same day, your engraved stand ships in a few business days, and we train your team in one short visit.",
+    a: "Usually within a week. You design your card right after checkout and can print your Join QR the same day. A countertop stand, if you add one, ships in a few business days, and we train your team in one short visit.",
   },
 ];
 
@@ -46,10 +46,12 @@ export default function Marketing() {
 }
 
 function Hero() {
-  const { state, setView, scan, redeem } = useStore();
+  const { state, scan, redeem } = useStore();
+  const { getStarted } = useAccountActions();
+  const d = state.design;
   const [scanning, setScanning] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const full = state.stamps >= STAMPS_NEEDED;
+  const full = state.stamps >= d.stamps;
 
   useEffect(
     () => () => {
@@ -80,24 +82,28 @@ function Hero() {
         </h1>
         <p>Guests scan your countertop QR plaque to add your branded punch card in seconds. No app downloads, no paper cards.</p>
         <div className="tw-hero3-actions">
-          <button className="tw-pill tw-pill-gold tw-pill-lg" onClick={() => setView("plans")}>
+          <button className="tw-pill tw-pill-gold tw-pill-lg" onClick={getStarted}>
             Get Started <ArrowRight size={16} />
           </button>
         </div>
       </div>
 
       <div className="tw-hero3-stage">
-        <div className="tw-float tw-float-a">
-          <span className="tw-float-dot is-ok">
-            <Scan size={14} />
-          </span>
-          QR Scanned · +1 Stamp
+        <div className="tw-hero-alert">
+          <span className="tw-hero-alert-label">Lock screen · Apple Wallet update</span>
+          <LockAlert key={state.alertCount} className={state.alertCount ? "is-fresh" : ""} shop={d.business} message={changeMessage(state.stamps, d.stamps, d.reward)} />
         </div>
-        <div className="tw-float tw-float-b">
+        <div className="tw-float tw-float-a">
           <span className="tw-float-dot">
-            <ArrowRight size={14} />
+            <Qr size={14} />
           </span>
-          Repeat visits <strong>+34%</strong>
+          Counter QR · Instant Safari → Apple Wallet Add
+        </div>
+        <div className="tw-float tw-float-b tw-float-green">
+          <span className="tw-float-dot is-ok">
+            <Check size={14} />
+          </span>
+          Repeat visits <strong>+34%</strong> · Zero app downloads
         </div>
         <button className="tw-test-scan" onClick={test} disabled={scanning}>
           {full ? <Refresh size={15} /> : <Scan size={15} />}
@@ -108,7 +114,15 @@ function Hero() {
           <div className="tw-wallet">
             <WalletHeader />
             <div className="tw-wallet-front">
-              <WalletPass stamps={state.stamps} scanCount={state.scanCount} scanning={scanning} />
+              <WalletPass
+                stamps={state.stamps}
+                scanCount={state.scanCount}
+                scanning={scanning}
+                shopName={d.business}
+                rewardName={d.reward}
+                total={d.stamps}
+                finish={d.finish}
+              />
             </div>
             <WalletDeck />
           </div>
@@ -122,8 +136,8 @@ function Steps() {
   const cards = [
     {
       icon: Qr,
-      title: "Engraved Countertop QR Stand",
-      body: "A solid stand engraved with your name and QR code ships with every plan. No printed paper signs that curl or fade.",
+      title: "Countertop Join QR",
+      body: "Print your Join QR for free, or add an acrylic, walnut or brass stand. Guests scan it once to add your card.",
     },
     {
       icon: Wallet,
@@ -133,7 +147,7 @@ function Steps() {
     {
       icon: Refresh,
       title: "Automatic Stamp & Reward Updates",
-      body: "Staff scan the pass at checkout and it updates on the guest's phone. When the card fills up, the reward unlocks by itself.",
+      body: "Staff scan the pass in the browser at checkout. The stamp lands on the guest's card with a lock-screen alert, and the reward unlocks by itself.",
     },
   ];
   return (

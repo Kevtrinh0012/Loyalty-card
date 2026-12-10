@@ -1,5 +1,6 @@
 "use client";
 import { BRAND_NAME } from "@/lib/config";
+import { AuthModal } from "./auth";
 import Customer from "./Customer";
 import Dashboard from "./Dashboard";
 import Marketing from "./Marketing";
@@ -47,6 +48,7 @@ function Views() {
       {state.view === "plans" ? <Plans /> : null}
       {state.view === "dashboard" ? <Dashboard /> : null}
       {state.view === "customer" ? <Customer /> : null}
+      <AuthModal />
     </div>
   );
 }

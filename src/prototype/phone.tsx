@@ -92,7 +92,7 @@ export function QrCode({ value, size = 120, className = "" }: { value: string; s
  * (a QR code holding the pass serial number) that staff scan at checkout.
  * `scanCount` changes on each stamp so the newest stamp animates in.
  */
-export type PassFinish = "navy" | "porcelain" | "graphite" | "sage";
+export type PassFinish = "navy" | "forest" | "espresso" | "slate";
 
 export function WalletPass({
   stamps,
@@ -206,6 +206,27 @@ export function WalletDeck() {
       <span className="tw-deck-a" />
       <span className="tw-deck-b" />
       <span className="tw-deck-c" />
+    </div>
+  );
+}
+
+/**
+ * An iOS notification as Apple Wallet shows it when a pass field changes: the
+ * text is the field's changeMessage, sent by our server with the pass update.
+ */
+export function LockAlert({ shop, message, className = "", time = "now" }: { shop: string; message: string; className?: string; time?: string }) {
+  return (
+    <div className={`tw-lockalert ${className}`} role="status">
+      <span className="tw-lockalert-icon" aria-hidden>
+        <ShopMark size={34} />
+      </span>
+      <div className="tw-lockalert-body">
+        <div className="tw-lockalert-head">
+          <strong>{shop || "Your cafe"}</strong>
+          <span>Wallet · {time}</span>
+        </div>
+        <p>{message}</p>
+      </div>
     </div>
   );
 }

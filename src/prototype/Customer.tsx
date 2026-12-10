@@ -2,8 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { BRAND_NAME } from "@/lib/config";
 import { Check, Refresh, Scan, Sparkle } from "./icons";
-import { IPhone, ShopMark, WalletDeck, WalletHeader, WalletPass } from "./phone";
-import { REWARD_NAME, SHOP_NAME, STAMPS_NEEDED, useStore } from "./store";
+import { IPhone, LockAlert, ShopMark, WalletDeck, WalletHeader, WalletPass } from "./phone";
+import { changeMessage, useStore } from "./store";
 
 /**
  * The customer's side: no app of ours, just the native Apple Wallet app with
@@ -18,7 +18,18 @@ export default function Customer() {
   const [autoUpdates, setAutoUpdates] = useState(true);
   const [notifications, setNotifications] = useState(true);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const full = state.stamps >= STAMPS_NEEDED;
+  const d = state.design;
+  const total = d.stamps;
+  const full = state.stamps >= total;
+  // the lock-screen banner shows for a few seconds after each pass update
+  const [seenAlert, setSeenAlert] = useState(state.alertCount);
+  const alertOn = notifications && state.alertCount > seenAlert;
+
+  useEffect(() => {
+    if (state.alertCount === seenAlert) return;
+    const id = setTimeout(() => setSeenAlert(state.alertCount), 4800);
+    return () => clearTimeout(id);
+  }, [state.alertCount, seenAlert]);
 
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
@@ -31,7 +42,7 @@ export default function Customer() {
     timer.current = setTimeout(() => {
       setScanning(false);
       scan();
-      setUpdated(state.stamps + 1 >= STAMPS_NEEDED ? "Reward unlocked" : "Stamp added");
+      setUpdated(state.stamps + 1 >= total ? "Reward unlocked" : "Stamp added");
     }, 950);
   };
 
@@ -49,11 +60,11 @@ export default function Customer() {
           <span className="tw-dot-live" /> Customer view · Apple Wallet
         </span>
         <h1>
-          Be the guest at <em>Matcha &amp; Crumb.</em>
+          Be the guest at <em>{d.business || "your cafe"}.</em>
         </h1>
         <p>
-          You&rsquo;re Maya, a regular with 7 of 8 stamps. There&rsquo;s no {BRAND_NAME} app: your punch card lives in Apple Wallet. At
-          checkout, the barista scans the QR code on it and the stamp appears on the pass.
+          You&rsquo;re Maya, a regular with {state.stamps} of {total} stamps. There&rsquo;s no {BRAND_NAME} app: your punch card lives in Apple Wallet. At
+          checkout, the barista scans the QR code on it and the stamp appears on the pass, with a lock-screen alert from Apple Wallet.
         </p>
 
         <div className="tw-sim-panel">
@@ -72,7 +83,7 @@ export default function Customer() {
             </span>
             <span>
               <strong>Redeem Reward</strong>
-              <small>{full ? `Staff confirm the ${REWARD_NAME}, card goes back to 0/${STAMPS_NEEDED}` : `Unlocks at ${STAMPS_NEEDED}/${STAMPS_NEEDED} stamps`}</small>
+              <small>{full ? `Staff confirm the ${d.reward}, card goes back to 0/${total}` : `Unlocks at ${total}/${total} stamps`}</small>
             </span>
           </button>
           <div className="tw-sim-links">
@@ -94,6 +105,9 @@ export default function Customer() {
         <div className="tw-sim-glow" aria-hidden />
         <IPhone pro className="tw-sim-phone" dark>
           <div className="tw-wallet">
+            {alertOn ? (
+              <LockAlert key={state.alertCount} className="tw-lockalert-banner" shop={d.business} message={changeMessage(state.stamps, total, d.reward)} />
+            ) : null}
             {details ? (
               <div className="tw-wallet-bar">
                 <button onClick={() => setDetails(false)}>‹ Wallet</button>
@@ -108,7 +122,7 @@ export default function Customer() {
               <div className="tw-pass-back">
                 <div className="tw-pb-head">
                   <ShopMark size={44} />
-                  <strong>{SHOP_NAME}</strong>
+                  <strong>{d.business}</strong>
                   <span>Updated {updated ? "just now" : "today, 8:21 AM"}</span>
                 </div>
                 <div className="tw-pb-group">
@@ -132,7 +146,7 @@ export default function Customer() {
                   </div>
                   <div>
                     <span>HOW IT WORKS</span>
-                    <p>Show this pass at checkout. Staff scan the QR code to add a stamp. Collect {STAMPS_NEEDED} for a {REWARD_NAME}.</p>
+                    <p>Show this pass at checkout. Staff scan the QR code to add a stamp. Collect {total} for a {d.reward}.</p>
                   </div>
                   <div>
                     <span>LOCATIONS</span>
@@ -155,7 +169,15 @@ export default function Customer() {
               </div>
             ) : (
               <div className="tw-wallet-front">
-                <WalletPass stamps={state.stamps} scanCount={state.scanCount} scanning={scanning} />
+                <WalletPass
+                  stamps={state.stamps}
+                  scanCount={state.scanCount}
+                  scanning={scanning}
+                  shopName={d.business}
+                  rewardName={d.reward}
+                  total={total}
+                  finish={d.finish}
+                />
                 <div className={`tw-wallet-status ${updated ? "is-ok" : ""}`} key={`${updated}-${state.scanCount}-${state.rewardsEarned}`}>
                   {scanning ? (
                     <>Scanning…</>

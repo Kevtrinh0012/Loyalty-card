@@ -2,8 +2,8 @@
 /** Shared phone pieces: the iPhone frame and the Apple Wallet pass. */
 import { useMemo, type ReactNode } from "react";
 import QRCode from "qrcode";
-import { Cup, Matcha, Sparkle } from "./icons";
-import { REWARD_NAME, SHOP_NAME, STAMPS_NEEDED } from "./store";
+import { Check, Cup, Matcha, Sparkle } from "./icons";
+import { REWARD_NAME, SHOP_NAME, STAMPS_NEEDED, useStore, type Design } from "./store";
 
 export function IPhone({
   children,
@@ -58,13 +58,47 @@ function StatusBar({ light }: { light: boolean }) {
   );
 }
 
-export function ShopMark({ size = 30 }: { size?: number }) {
+/** Filled star, used for the "star" stamp style and logo preset. */
+export function StarIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <path d="m12 3.2 2.6 5.5 6 .8-4.4 4.1 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8Z" fill="currentColor" />
+    </svg>
+  );
+}
+
+/**
+ * The shop's logo on the pass: a preset icon, the business initial, or an
+ * uploaded image. Without props it shows the saved pass design's logo.
+ */
+export function ShopMark({ size = 30, logo, business }: { size?: number; logo?: string; business?: string }) {
+  const { state } = useStore();
+  const l = logo ?? state.design.logo;
+  const name = business ?? state.design.business;
+  const inner = size * 0.62;
+  if (l.startsWith("data:")) {
+    return (
+      <span className="tw-shopmark is-image" style={{ width: size, height: size, backgroundImage: `url(${l})` }} aria-hidden />
+    );
+  }
   return (
     <span className="tw-shopmark" style={{ width: size, height: size }} aria-hidden>
-      <svg viewBox="0 0 32 32" width={size * 0.62} height={size * 0.62}>
-        <path d="M6 24C6 13 13 6 26 6c0 13-7 20-20 18Z" fill="none" stroke="currentColor" strokeWidth="2" />
-        <path d="M6 24 17 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      </svg>
+      {l === "matcha" ? (
+        <Matcha size={inner} />
+      ) : l === "cup" ? (
+        <Cup size={inner} />
+      ) : l === "star" ? (
+        <StarIcon size={inner * 0.9} />
+      ) : l === "monogram" ? (
+        <span className="tw-monogram" style={{ fontSize: size * 0.48 }}>
+          {(name.trim()[0] || "T").toUpperCase()}
+        </span>
+      ) : (
+        <svg viewBox="0 0 32 32" width={inner} height={inner}>
+          <path d="M6 24C6 13 13 6 26 6c0 13-7 20-20 18Z" fill="none" stroke="currentColor" strokeWidth="2" />
+          <path d="M6 24 17 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      )}
     </span>
   );
 }
@@ -125,6 +159,7 @@ export function WalletPass({
   total = STAMPS_NEEDED,
   finish = "navy",
   color = "#7a2e3a",
+  design,
 }: {
   stamps: number;
   scanCount?: number;
@@ -138,7 +173,11 @@ export function WalletPass({
   finish?: PassFinish;
   /** hex color for the "custom" finish */
   color?: string;
+  /** a draft design to preview; defaults to the saved design for logo, labels and stamp style */
+  design?: Design;
 }) {
+  const saved = useStore().state.design;
+  const look = design ?? saved;
   const full = stamps >= total;
   const custom = finish === "custom" && /^#[0-9a-f]{6}$/i.test(color);
   const cols = stampColumns(total);
@@ -152,8 +191,11 @@ export function WalletPass({
       <div className="tw-pass-sheen" aria-hidden />
       <div className="tw-pass-top">
         <div className="tw-pass-brand">
-          <ShopMark />
-          <span className="tw-pass-shop">{shopName || "Your Cafe"}</span>
+          <ShopMark logo={look.logo} business={shopName} />
+          <span className="tw-pass-name">
+            <span className="tw-pass-shop">{shopName || "Your Cafe"}</span>
+            {look.subtitle ? <span className="tw-pass-sub">{look.subtitle}</span> : null}
+          </span>
         </div>
         <div className="tw-pass-field tw-right">
           <span className="tw-pass-label">STAMPS</span>
@@ -178,12 +220,22 @@ export function WalletPass({
             const filled = i < stamps;
             const isNew = filled && i === stamps - 1 && scanCount > 0;
             const Icon = i % 2 === 0 ? Matcha : Cup;
+            const mark =
+              look.stampStyle === "check" ? (
+                <Check size={iconSize} />
+              ) : look.stampStyle === "star" ? (
+                <StarIcon size={iconSize} />
+              ) : look.stampStyle === "circle" ? (
+                <span className="tw-stamp-dot" />
+              ) : (
+                <Icon size={iconSize} />
+              );
             return (
               <span
                 key={isNew ? `new-${scanCount}` : i}
-                className={`tw-stamp ${filled ? "is-filled" : ""} ${isNew ? "is-new" : ""} ${i === total - 1 ? "is-last" : ""}`}
+                className={`tw-stamp tw-stamp-${look.stampStyle} ${filled ? "is-filled" : ""} ${isNew ? "is-new" : ""} ${i === total - 1 ? "is-last" : ""}`}
               >
-                {filled ? <Icon size={iconSize} /> : i === total - 1 ? <Sparkle size={cols >= 6 ? 11 : 15} /> : <span className="tw-stamp-num">{i + 1}</span>}
+                {filled ? mark : i === total - 1 ? <Sparkle size={cols >= 6 ? 11 : 15} /> : <span className="tw-stamp-num">{i + 1}</span>}
               </span>
             );
           })}
@@ -192,7 +244,7 @@ export function WalletPass({
 
       <div className="tw-pass-fields">
         <div className="tw-pass-field">
-          <span className="tw-pass-label">MEMBER</span>
+          <span className="tw-pass-label">{(look.memberLabel || "Member").toUpperCase()}</span>
           <span className="tw-pass-value">{memberName}</span>
         </div>
         <div className="tw-pass-field tw-right">
@@ -264,11 +316,11 @@ export function WalletDeck() {
  * An iOS notification as Apple Wallet shows it when a pass field changes: the
  * text is the field's changeMessage, sent by our server with the pass update.
  */
-export function LockAlert({ shop, message, className = "", time = "now" }: { shop: string; message: string; className?: string; time?: string }) {
+export function LockAlert({ shop, message, className = "", time = "now", logo }: { shop: string; message: string; className?: string; time?: string; logo?: string }) {
   return (
     <div className={`tw-lockalert ${className}`} role="status">
       <span className="tw-lockalert-icon" aria-hidden>
-        <ShopMark size={34} />
+        <ShopMark size={34} logo={logo} business={shop} />
       </span>
       <div className="tw-lockalert-body">
         <div className="tw-lockalert-head">

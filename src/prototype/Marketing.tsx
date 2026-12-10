@@ -92,7 +92,7 @@ function Hero() {
       <div className="tw-hero3-stage">
         <div className="tw-hero-alert">
           <span className="tw-hero-alert-label">Lock screen · Apple Wallet update</span>
-          <LockAlert key={state.alertCount} className={state.alertCount ? "is-fresh" : ""} shop={d.business} message={changeMessage(state.stamps, d.stamps, d.reward)} />
+          <LockAlert key={state.alertCount} className={state.alertCount ? "is-fresh" : ""} shop={d.business} message={changeMessage(state.stamps, d.stamps, d.reward, d.changeTemplate)} />
         </div>
         <div className="tw-float tw-float-a">
           <span className="tw-float-dot">

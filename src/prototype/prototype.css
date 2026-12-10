@@ -5482,3 +5482,248 @@ span.tw-wallet-more {
   min-height: 100%;
   box-sizing: border-box;
 }
+
+/* ---------- Pass Studio (merchant) ---------- */
+.tw-pass-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.1;
+}
+
+.tw-pass-sub {
+  margin-top: 2px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 170px;
+}
+
+.tw-shopmark.is-image {
+  background-size: cover;
+  background-position: center;
+  background-color: #fff;
+  border-radius: 9px;
+}
+
+.tw-monogram {
+  font-family: var(--serif);
+  line-height: 1;
+}
+
+.tw-stamp-dot {
+  width: 46%;
+  height: 46%;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.tw-pass .tw-stamp.tw-stamp-circle.is-filled {
+  background: var(--gold);
+  box-shadow: none;
+}
+
+.tw-pass .tw-stamp.tw-stamp-circle.is-filled .tw-stamp-dot {
+  background: rgba(11, 19, 43, 0.25);
+}
+
+.tw-logo-opts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.tw-root .tw-logo-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  text-align: left;
+}
+
+.tw-root .tw-logo-opt.is-on {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+  background: #fbf8f1;
+}
+
+.tw-logo-opt .tw-shopmark {
+  background: var(--espresso);
+  color: var(--gold);
+  border-radius: 10px;
+}
+
+.tw-logo-plus {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1.5px dashed #cbd5e1;
+  display: grid;
+  place-items: center;
+  color: var(--taupe);
+  flex-shrink: 0;
+}
+
+.tw-root .tw-logo-remove {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.tw-style-opts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.tw-root .tw-style-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 6px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.tw-root .tw-style-opt.is-on {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+  background: #fbf8f1;
+}
+
+.tw-style-swatch {
+  height: 38px;
+  min-width: 38px;
+  padding: 0 8px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: var(--espresso);
+  color: var(--gold);
+}
+
+.tw-style-swatch .tw-stamp-dot {
+  width: 16px;
+  height: 16px;
+}
+
+.tw-fieldset textarea {
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--alabaster);
+  font: inherit;
+  font-size: 14.5px;
+  color: var(--espresso);
+  resize: vertical;
+}
+
+.tw-tokens {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--taupe);
+}
+
+.tw-root .tw-tokens button {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--cream);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.tw-root .tw-tokens .tw-tokens-reset {
+  font-family: inherit;
+  color: var(--gold-ink);
+  background: transparent;
+  border-color: transparent;
+}
+
+.tw-lock-preview {
+  padding: 18px;
+  border-radius: 20px;
+  background:
+    radial-gradient(80% 120% at 20% 0%, rgba(200, 164, 100, 0.25), transparent 60%),
+    linear-gradient(160deg, #1e293b, #0b132b);
+}
+
+.tw-studio .tw-customize-preview {
+  height: auto;
+  padding-bottom: 22px;
+}
+
+.tw-studio .tw-iphone.is-pro.tw-customize-phone {
+  flex-shrink: 0;
+}
+
+.tw-studio-actions {
+  width: calc(100% - 44px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tw-studio-sub {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--stone);
+}
+
+.tw-root .tw-studio-sub .tw-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold);
+  font-size: 13px;
+}
+
+.tw-root .tw-studio-sub .tw-text-link:disabled {
+  opacity: 0.4;
+}
+
+.tw-root .tw-customize-link {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(200, 164, 100, 0.6);
+  background: #fbf8f1;
+  color: var(--gold-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .tw-logo-opts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .tw-style-opts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

@@ -1,8 +1,9 @@
 "use client";
 import { useMemo, useState, type FormEvent } from "react";
 import { BRAND_NAME } from "@/lib/config";
-import { Arrow, Clock, Scan, Close, Filter, Gear, Grid, Info, Matcha, More, Pin, Plus, Qr, Search, Sort, Sparkle, Store, Users, Wallet } from "./icons";
-import { PassSettings } from "./passEditor";
+import { Arrow, Clock, Scan, Close, Filter, Gear, Grid, Info, More, Pin, Plus, Qr, Search, Sort, Sparkle, Store, Users, Wallet } from "./icons";
+import { PassStudio } from "./passEditor";
+import { ShopMark } from "./phone";
 import { QrPanel, StaffScanner } from "./scanner";
 import { AVG_TICKET, LOCATIONS, useStore, type Column, type Customer, type Location } from "./store";
 
@@ -83,9 +84,7 @@ export default function Dashboard() {
         </div>
 
         <div className="tw-side-shop">
-          <span className="tw-side-shop-mark">
-            <Matcha size={18} />
-          </span>
+          <ShopMark size={36} />
           <div>
             <strong>{state.design.business || "Your cafe"}</strong>
             <span>Studio plan</span>
@@ -142,8 +141,8 @@ export default function Dashboard() {
       <main className="tw-dash-main">
         {nav === "QR Codes & Stands" ? (
           <QrPanel onBack={() => setNav("Dashboard")} />
-        ) : nav === "Settings" ? (
-          <PassSettings onBack={() => setNav("Dashboard")} />
+        ) : nav === "Wallet Passes" || nav === "Settings" ? (
+          <PassStudio key={nav} from={nav} onBack={() => setNav("Dashboard")} />
         ) : nav !== "Dashboard" ? (
           <section className="tw-empty-state">
             <span className="tw-empty-icon">
@@ -164,6 +163,9 @@ export default function Dashboard() {
                     <Store size={14} /> {location}
                   </div>
                   <h1>Good morning, Rina</h1>
+                  <button className="tw-customize-link" onClick={() => setNav("Wallet Passes")}>
+                    <Sparkle size={14} /> Customize Pass
+                  </button>
                 </div>
                 <div className="tw-band-tools">
                   <label className="tw-search">

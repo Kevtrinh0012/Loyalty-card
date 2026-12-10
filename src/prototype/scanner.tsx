@@ -120,7 +120,7 @@ export function StaffScanner() {
     setPhase("redeemed");
   };
 
-  const message = changeMessage(state.stamps, total, state.design.reward);
+  const message = changeMessage(state.stamps, total, state.design.reward, state.design.changeTemplate);
 
   return (
     <div className="tw-modal-wrap" onClick={() => setScanner(false)}>

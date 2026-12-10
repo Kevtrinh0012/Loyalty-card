@@ -42,7 +42,23 @@ export type Design = {
   finish: "navy" | "forest" | "espresso" | "slate" | "custom";
   /** the owner's own brand color, used when finish is "custom" */
   color: string;
+  /** small line under the business name on the pass */
+  subtitle: string;
+  /** label above the guest's name */
+  memberLabel: string;
+  /** short redemption note, shown on the back of the pass */
+  rewardNote: string;
+  /** a preset icon id (see LOGO_PRESETS) or an uploaded image as a data: URL */
+  logo: string;
+  /** how a filled stamp looks */
+  stampStyle: StampStyle;
+  /** lock-screen text when a stamp is added (the pass field's changeMessage) */
+  changeTemplate: string;
 };
+
+export type StampStyle = "icon" | "circle" | "check" | "star";
+export const LOGO_PRESETS = ["leaf", "matcha", "cup", "star", "monogram"] as const;
+export const DEFAULT_CHANGE_TEMPLATE = "Stamp {stamps} of {total} added! {left} more to your free {reward}.";
 
 export const DEFAULT_DESIGN: Design = {
   business: "Matcha & Crumb",
@@ -50,6 +66,12 @@ export const DEFAULT_DESIGN: Design = {
   stamps: 8,
   finish: "navy",
   color: "#7a2e3a",
+  subtitle: "Loyalty Pass",
+  memberLabel: "Member",
+  rewardNote: "Show this pass at checkout. One reward per full card, not exchangeable for cash.",
+  logo: "leaf",
+  stampStyle: "icon",
+  changeTemplate: DEFAULT_CHANGE_TEMPLATE,
 };
 
 /** Where the sign-in modal sends the owner once they're in */
@@ -60,11 +82,18 @@ export type PlanId = "starter" | "studio" | "collective";
  * The lock-screen text Apple Wallet shows when a pass field changes. In the real
  * pass this is the stamps field's changeMessage, filled in by our server.
  */
-export function changeMessage(stamps: number, total: number, reward: string): string {
+export function changeMessage(stamps: number, total: number, reward: string, template?: string): string {
   const r = reward.replace(/^free\s+/i, "");
   if (stamps <= 0) return `Reward redeemed. Enjoy! Your card starts fresh at 0 of ${total}.`;
   if (stamps >= total) return `Card complete! Your free ${r} is ready. Show this pass at checkout.`;
   const left = total - stamps;
+  if (template && template.trim() && template !== DEFAULT_CHANGE_TEMPLATE) {
+    return template
+      .replaceAll("{stamps}", String(stamps))
+      .replaceAll("{total}", String(total))
+      .replaceAll("{left}", String(left))
+      .replaceAll("{reward}", r);
+  }
   return `Stamp ${stamps} of ${total} added! ${left === 1 ? "One more visit" : `${left} more visits`} for your free ${r}.`;
 }
 

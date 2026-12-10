@@ -106,7 +106,7 @@ export default function Customer() {
         <IPhone pro className="tw-sim-phone" dark>
           <div className="tw-wallet">
             {alertOn ? (
-              <LockAlert key={state.alertCount} className="tw-lockalert-banner" shop={d.business} message={changeMessage(state.stamps, total, d.reward)} />
+              <LockAlert key={state.alertCount} className="tw-lockalert-banner" shop={d.business} message={changeMessage(state.stamps, total, d.reward, d.changeTemplate)} />
             ) : null}
             {details ? (
               <div className="tw-wallet-bar">
@@ -148,6 +148,12 @@ export default function Customer() {
                     <span>HOW IT WORKS</span>
                     <p>Show this pass at checkout. Staff scan the QR code to add a stamp. Collect {total} for a {d.reward}.</p>
                   </div>
+                  {d.rewardNote ? (
+                    <div>
+                      <span>REWARD TERMS</span>
+                      <p>{d.rewardNote}</p>
+                    </div>
+                  ) : null}
                   <div>
                     <span>LOCATIONS</span>
                     <p>Capitol Hill Cafe · South Lake Union Bar</p>

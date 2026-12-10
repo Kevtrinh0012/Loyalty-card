@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { BRAND_NAME } from "@/lib/config";
 import { ArrowLeft, ArrowRight, Card, Check, Lock, Minus, Pin, Plus, Qr, Sparkle, Truck } from "./icons";
 import { IPhone, WalletDeck, WalletHeader, WalletPass, type PassFinish } from "./phone";
-import { BillingToggle, PLANS, SiteFooter, SiteNav, planPrice, type Plan } from "./site";
+import { BillingToggle, PLANS, PlanGrid, SiteFooter, SiteNav, planPrice, type Plan } from "./site";
 import { useStore, type Design } from "./store";
 
 const COMPARE: { label: string; values: [string | boolean, string | boolean, string | boolean] }[] = [
@@ -49,14 +49,11 @@ type Step = "choose" | "checkout" | "customize";
 const money = (n: number) => `$${n.toFixed(2)}`;
 
 export default function Plans() {
-  const [yearly, setYearly] = useState(false);
-  const [plan, setPlan] = useState<Plan>(PLANS[1]);
-  const [step, setStep] = useState<Step>("choose");
-
-  const goTo = (s: Step) => {
-    setStep(s);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  const { state, setYearly, clearCheckout } = useStore();
+  const yearly = state.yearly;
+  const plan = PLANS.find((p) => p.id === state.checkout) ?? PLANS[1];
+  const [customizing, setCustomizing] = useState(false);
+  const step: Step = !state.checkout ? "choose" : customizing ? "customize" : "checkout";
 
   return (
     <div className="tw-mkt">
@@ -74,40 +71,7 @@ export default function Plans() {
           </header>
 
           <section className="tw-section tw-section-tight">
-            <div className="tw-plans">
-              {PLANS.map((p) => (
-                <article key={p.id} className={`tw-plan ${p.featured ? "tw-dark" : ""}`}>
-                  {p.featured ? (
-                    <span className="tw-plan-flag">
-                      <Sparkle size={12} /> Most popular
-                    </span>
-                  ) : null}
-                  <h3>{p.name}</h3>
-                  <p className="tw-plan-blurb">{p.blurb}</p>
-                  <div className="tw-plan-price">
-                    ${planPrice(p, yearly)}
-                    <span>/mo per location</span>
-                  </div>
-                  {yearly ? <span className="tw-plan-yearly">Billed ${planPrice(p, yearly) * 12}/yr · acrylic stand free</span> : null}
-                  <ul>
-                    {p.features.map((f) => (
-                      <li key={f}>
-                        <Check size={15} /> {f}
-                      </li>
-                    ))}
-                  </ul>
-                  <button
-                    className={`tw-pill ${p.featured ? "tw-pill-gold" : "tw-pill-dark"} tw-pill-block`}
-                    onClick={() => {
-                      setPlan(p);
-                      goTo("checkout");
-                    }}
-                  >
-                    Start {p.name}
-                  </button>
-                </article>
-              ))}
-            </div>
+            <PlanGrid />
             <p className="tw-fineprint">Prototype pricing, for discussion. Yearly shows the per-month price when billed yearly.</p>
           </section>
 
@@ -134,7 +98,21 @@ export default function Plans() {
         </>
       ) : null}
 
-      {step === "checkout" ? <Checkout plan={plan} yearly={yearly} setYearly={setYearly} onBack={() => goTo("choose")} onDone={() => goTo("customize")} /> : null}
+      {step === "checkout" ? (
+        <Checkout
+          plan={plan}
+          yearly={yearly}
+          setYearly={setYearly}
+          onBack={() => {
+            clearCheckout();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          onDone={() => {
+            setCustomizing(true);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+        />
+      ) : null}
 
       {step === "customize" ? <Customize plan={plan} /> : null}
 

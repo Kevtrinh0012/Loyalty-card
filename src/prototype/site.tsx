@@ -2,10 +2,11 @@
 /** Pieces shared by the marketing page and the plans page: nav, footer, plan data. */
 import { useEffect, useState } from "react";
 import { BRAND_NAME } from "@/lib/config";
-import { useStore } from "./store";
+import { Check, Sparkle } from "./icons";
+import { useStore, type PlanId } from "./store";
 
 export type Plan = {
-  id: "starter" | "studio" | "collective";
+  id: PlanId;
   name: string;
   price: number;
   blurb: string;
@@ -75,14 +76,14 @@ export function useGoToSection() {
 }
 
 /**
- * Get Started and Owner Sign In open the sign-in modal first (Google or a magic
- * link). Once signed in they go straight on: Get Started to Plans, Owner Sign In
- * to the dashboard.
+ * Get Started always goes to Plans; sign-in comes after a plan is picked.
+ * Owner Sign In opens the sign-in modal (Google or a magic link), or goes to
+ * the dashboard once signed in.
  */
 export function useAccountActions() {
   const { state, setView, openAuth } = useStore();
   return {
-    getStarted: () => (state.signedIn ? setView("plans") : openAuth("signup")),
+    getStarted: () => setView("plans"),
     ownerSignIn: () => (state.signedIn ? setView("dashboard") : openAuth("signin")),
     signedIn: state.signedIn,
   };
@@ -178,6 +179,42 @@ export function BillingToggle({ yearly, setYearly }: { yearly: boolean; setYearl
       <button className={yearly ? "is-on" : ""} onClick={() => setYearly(true)}>
         Yearly <span className="tw-save">2 months free + free acrylic stand</span>
       </button>
+    </div>
+  );
+}
+
+/** The three plan cards; picking one leads to sign-in (if needed), then checkout. */
+export function PlanGrid() {
+  const { state, selectPlan } = useStore();
+  const yearly = state.yearly;
+  return (
+    <div className="tw-plans">
+      {PLANS.map((p) => (
+        <article key={p.id} className={`tw-plan ${p.featured ? "tw-dark" : ""}`}>
+          {p.featured ? (
+            <span className="tw-plan-flag">
+              <Sparkle size={12} /> Most popular
+            </span>
+          ) : null}
+          <h3>{p.name}</h3>
+          <p className="tw-plan-blurb">{p.blurb}</p>
+          <div className="tw-plan-price">
+            ${planPrice(p, yearly)}
+            <span>/mo per location</span>
+          </div>
+          {yearly ? <span className="tw-plan-yearly">Billed ${planPrice(p, yearly) * 12}/yr · acrylic stand free</span> : null}
+          <ul>
+            {p.features.map((f) => (
+              <li key={f}>
+                <Check size={15} /> {f}
+              </li>
+            ))}
+          </ul>
+          <button className={`tw-pill ${p.featured ? "tw-pill-gold" : "tw-pill-dark"} tw-pill-block`} onClick={() => selectPlan(p.id)}>
+            Start {p.name}
+          </button>
+        </article>
+      ))}
     </div>
   );
 }

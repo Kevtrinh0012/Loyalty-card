@@ -3767,7 +3767,7 @@ span.tw-wallet-more {
 
 .tw-root .tw-hero3-stage .tw-test-scan {
   right: 12%;
-  top: 150px;
+  top: 180px;
 }
 
 @media (max-width: 1180px) {
@@ -4759,5 +4759,56 @@ span.tw-wallet-more {
     bottom: 36px;
     right: 50%;
     transform: translateX(50%);
+  }
+}
+
+/* landing-page plans preview + hero shop badge */
+.tw-root .tw-landing-plans-head {
+  flex-direction: row;
+  max-width: none;
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.tw-root .tw-float-shop {
+  right: 0;
+  top: 104px;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+.tw-float-shop strong {
+  color: #f8fafc;
+  font-weight: 600;
+}
+
+.tw-float-shop .tw-shopmark {
+  border-radius: 50%;
+  background: rgba(200, 164, 100, 0.16);
+  color: var(--gold);
+}
+
+@media (max-width: 900px) {
+  .tw-root .tw-hero3-stage .tw-float-shop,
+  .tw-root .tw-hero3-stage .tw-float-b {
+    display: inline-flex;
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    margin: 0 auto 10px;
+    animation: none;
+    font-size: 12.5px;
+  }
+  .tw-hero3-stage {
+    height: 820px;
+  }
+  .tw-hero3-phone {
+    top: 230px;
   }
 }

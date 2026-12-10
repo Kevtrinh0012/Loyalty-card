@@ -2,8 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { BRAND_NAME } from "@/lib/config";
 import { ArrowRight, Check, Chevron, Qr, Refresh, Scan, Wallet } from "./icons";
-import { IPhone, LockAlert, WalletDeck, WalletHeader, WalletPass } from "./phone";
-import { SiteFooter, SiteNav, useAccountActions } from "./site";
+import { IPhone, LockAlert, ShopMark, WalletDeck, WalletHeader, WalletPass } from "./phone";
+import { BillingToggle, PlanGrid, SiteFooter, SiteNav, useAccountActions } from "./site";
 import { changeMessage, useStore } from "./store";
 
 const FAQ = [
@@ -39,6 +39,7 @@ export default function Marketing() {
       <SiteNav />
       <Hero />
       <Steps />
+      <PlansPreview />
       <Faq />
       <SiteFooter />
     </div>
@@ -98,6 +99,12 @@ function Hero() {
             <Qr size={14} />
           </span>
           Counter QR · Instant Safari → Apple Wallet Add
+        </div>
+        <div className="tw-float tw-float-shop">
+          <ShopMark size={30} />
+          <span>
+            <strong>{d.business}</strong> · Capitol Hill · Seattle
+          </span>
         </div>
         <div className="tw-float tw-float-b tw-float-green">
           <span className="tw-float-dot is-ok">
@@ -193,6 +200,22 @@ function Faq() {
           </div>
         ))}
       </div>
+    </section>
+  );
+}
+
+function PlansPreview() {
+  const { state, setYearly } = useStore();
+  return (
+    <section className="tw-section tw-landing-plans" id="plans">
+      <div className="tw-section-head tw-head-left tw-landing-plans-head">
+        <div>
+          <span className="tw-kicker tw-kicker-dark">Plans</span>
+          <h2>Pick a plan. Start with 30 days free.</h2>
+        </div>
+        <BillingToggle yearly={state.yearly} setYearly={setYearly} />
+      </div>
+      <PlanGrid />
     </section>
   );
 }

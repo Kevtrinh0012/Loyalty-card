@@ -50,6 +50,7 @@ export const DEFAULT_DESIGN: Design = {
 
 /** Where the sign-in modal sends the owner once they're in */
 export type AuthIntent = "signin" | "signup";
+export type PlanId = "starter" | "studio" | "collective";
 
 /**
  * The lock-screen text Apple Wallet shows when a pass field changes. In the real
@@ -73,6 +74,12 @@ type State = {
   /** true once the owner finished checkout + pass setup */
   onboarded: boolean;
   scannerOpen: boolean;
+  /** billing toggle, shared by the landing page and the Plans page */
+  yearly: boolean;
+  /** plan picked before signing in; moves to `checkout` once signed in */
+  pendingPlan: PlanId | null;
+  /** plan being checked out, or null on the plan picker */
+  checkout: PlanId | null;
   /** bumps when a lock-screen changeMessage alert fires (stamp or redeem) */
   alertCount: number;
   stamps: number;
@@ -100,6 +107,9 @@ type Action =
   | { type: "signIn" }
   | { type: "finishOnboarding"; patch: Partial<Design> }
   | { type: "scanner"; open: boolean }
+  | { type: "setYearly"; yearly: boolean }
+  | { type: "selectPlan"; plan: PlanId }
+  | { type: "clearCheckout" }
   | { type: "scan"; time: string }
   | { type: "redeem"; time: string }
   | { type: "issuePass"; name: string | null; location: Location; time: string }
@@ -133,6 +143,9 @@ export const initialState: State = {
   signedIn: false,
   onboarded: false,
   scannerOpen: false,
+  yearly: false,
+  pendingPlan: null,
+  checkout: null,
   alertCount: 0,
   stamps: 7,
   rewardsEarned: 2,
@@ -172,13 +185,23 @@ function reducer(state: State, action: Action): State {
         design,
         stamps,
         onboarded: action.type === "finishOnboarding" ? true : state.onboarded,
+        checkout: action.type === "finishOnboarding" ? null : state.checkout,
         customers: updateHero(state.customers, () => ({ stamps, column: columnForHero(stamps, design.stamps) })),
       };
     }
     case "openAuth":
       return { ...state, auth: action.intent };
     case "signIn":
-      return { ...state, signedIn: true, auth: null };
+      return { ...state, signedIn: true, auth: null, checkout: state.pendingPlan ?? state.checkout, pendingPlan: null };
+    case "setYearly":
+      return { ...state, yearly: action.yearly };
+    case "selectPlan":
+      // pick a plan first; sign in (or sign up) only after that, then checkout
+      return state.signedIn
+        ? { ...state, checkout: action.plan, view: "plans" }
+        : { ...state, pendingPlan: action.plan, auth: "signup" };
+    case "clearCheckout":
+      return { ...state, checkout: null };
     case "scanner":
       return { ...state, scannerOpen: action.open };
     case "scan": {
@@ -267,6 +290,9 @@ type Ctx = {
   signIn: () => void;
   finishOnboarding: (patch: Partial<Design>) => void;
   setScanner: (open: boolean) => void;
+  setYearly: (yearly: boolean) => void;
+  selectPlan: (plan: PlanId) => void;
+  clearCheckout: () => void;
   scan: () => void;
   redeem: () => void;
   issuePass: (name: string | null, location: Location) => void;
@@ -298,6 +324,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (typeof window !== "undefined") window.scrollTo({ top: 0 });
       },
       setScanner: (open) => dispatch({ type: "scanner", open }),
+      setYearly: (yearly) => dispatch({ type: "setYearly", yearly }),
+      selectPlan: (plan) => {
+        dispatch({ type: "selectPlan", plan });
+        if (state.signedIn && typeof window !== "undefined") window.scrollTo({ top: 0 });
+      },
+      clearCheckout: () => dispatch({ type: "clearCheckout" }),
       scan: () => dispatch({ type: "scan", time: nowLabel() }),
       redeem: () => dispatch({ type: "redeem", time: nowLabel() }),
       issuePass: (name, location) => dispatch({ type: "issuePass", name, location, time: nowLabel() }),

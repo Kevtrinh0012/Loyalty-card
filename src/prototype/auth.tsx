@@ -10,6 +10,8 @@ import { useStore } from "./store";
 
 type Stage = "choose" | "google" | "sent";
 
+const planName = (id: string | null) => (id ? id[0].toUpperCase() + id.slice(1) : "30-day");
+
 export function AuthModal() {
   const { state } = useStore();
   if (!state.auth) return null;
@@ -35,6 +37,7 @@ function AuthDialog() {
 
   const finish = () => {
     signIn();
+    // sign-up comes after a plan was picked: continue into its checkout
     setView(intent === "signup" ? "plans" : "dashboard");
   };
 
@@ -78,7 +81,7 @@ function AuthDialog() {
           <>
             <h2>{intent === "signup" ? "Create your owner account" : "Welcome back"}</h2>
             <p className="tw-auth-sub">
-              {intent === "signup" ? "Start your 30-day pilot. No password to remember." : "Sign in to your dashboard and staff scanner."}
+              {intent === "signup" ? `Then finish checkout for your ${planName(state.pendingPlan)} pilot. No password to remember.` : "Sign in to your dashboard and staff scanner."}
             </p>
 
             <button className="tw-auth-google" onClick={google} disabled={stage === "google"}>

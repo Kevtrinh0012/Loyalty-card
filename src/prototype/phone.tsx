@@ -234,10 +234,27 @@ export function WalletDeck() {
     <div className="tw-deck" aria-hidden>
       <span className="tw-deck-a" />
       <span className="tw-deck-b" />
-      <span className="tw-deck-c">
-        <span className="tw-card-name">Platinum</span>
+      <span className="tw-deck-c tw-amex">
+        <span className="tw-amex-filigree tl" />
+        <span className="tw-amex-filigree tr" />
+        <span className="tw-amex-name">American Express</span>
+        <span className="tw-amex-mark">09</span>
         <span className="tw-card-chip" />
-        <span className="tw-card-num">•••• 1008</span>
+        <span className="tw-amex-crest">
+          <svg viewBox="0 0 40 40" width="40" height="40">
+            <circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.7" />
+            <circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" strokeWidth="0.6" opacity="0.4" />
+            <path
+              d="M13 27c0-6 3-11 8-12.5 2.5-.8 5 .2 6 2.4-1.8-.4-3.2.3-3.8 1.7 1.6.6 2.6 2.2 2.6 4.2V27M21 14.5c-1-2.4-.6-4.8 1-6.5 1.2 1.8 1.6 4 .9 6.2M16 22h7"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
+        <span className="tw-amex-member">Member</span>
       </span>
     </div>
   );

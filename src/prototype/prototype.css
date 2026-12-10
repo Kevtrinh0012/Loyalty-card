@@ -5357,3 +5357,128 @@ span.tw-wallet-more {
   gap: 6px;
   background: transparent;
 }
+
+/* stacked card: matte black American Express style card (Kev's choice) */
+.tw-root .tw-deck {
+  height: 92px;
+}
+
+.tw-root .tw-deck .tw-deck-c.tw-amex {
+  height: 84px;
+  bottom: 0;
+  border-radius: 14px 14px 0 0;
+  background:
+    repeating-linear-gradient(100deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 5px),
+    radial-gradient(120% 140% at 50% 0%, #26282c 0%, #16171a 45%, #111214 100%);
+  box-shadow:
+    0 -6px 16px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.tw-root .tw-deck .tw-deck-a {
+  bottom: 52px;
+}
+
+.tw-root .tw-deck .tw-deck-b {
+  bottom: 38px;
+}
+
+.tw-root .tw-deck .tw-amex span {
+  position: absolute;
+  height: auto;
+  box-shadow: none;
+  border-radius: 0;
+  background: none;
+}
+
+.tw-root .tw-deck .tw-amex-name {
+  left: 16px;
+  right: auto;
+  top: 11px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #cfc3a6;
+  background: linear-gradient(90deg, #e3d6b4, #a9a49a) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent;
+}
+
+.tw-root .tw-deck .tw-amex-mark {
+  left: auto;
+  right: 16px;
+  top: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(207, 195, 166, 0.75);
+  border: 1px solid rgba(207, 195, 166, 0.35) !important;
+  border-radius: 4px !important;
+  padding: 1px 5px;
+}
+
+.tw-root .tw-deck .tw-amex .tw-card-chip {
+  left: 18px;
+  right: auto;
+  top: 34px;
+  width: 30px;
+  height: 22px;
+  border-radius: 5px;
+  background:
+    linear-gradient(90deg, transparent 45%, rgba(0, 0, 0, 0.25) 45% 55%, transparent 55%),
+    linear-gradient(0deg, transparent 45%, rgba(0, 0, 0, 0.25) 45% 55%, transparent 55%),
+    linear-gradient(135deg, #cfd3d8, #8e949b 60%, #c4c8cd) !important;
+}
+
+.tw-root .tw-deck .tw-amex-crest {
+  left: 50%;
+  right: auto;
+  top: 26px;
+  transform: translateX(-50%);
+  color: #b9b4a8;
+  line-height: 0;
+}
+
+.tw-root .tw-deck .tw-amex-member {
+  left: 18px;
+  right: auto;
+  top: 64px;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(207, 195, 166, 0.6);
+}
+
+.tw-root .tw-deck .tw-amex-filigree {
+  top: 6px;
+  width: 22px;
+  height: 22px !important;
+  border-top: 1px solid rgba(207, 195, 166, 0.28);
+  opacity: 0.9;
+}
+
+.tw-root .tw-deck .tw-amex-filigree.tl {
+  left: 6px;
+  right: auto;
+  border-left: 1px solid rgba(207, 195, 166, 0.28);
+  border-top-left-radius: 10px !important;
+}
+
+.tw-root .tw-deck .tw-amex-filigree.tr {
+  left: auto;
+  right: 6px;
+  border-right: 1px solid rgba(207, 195, 166, 0.28);
+  border-top-right-radius: 10px !important;
+}
+
+.tw-root .tw-wallet-front {
+  padding-bottom: 104px;
+}
+
+.tw-iphone-screen > .tw-wallet {
+  min-height: 100%;
+  box-sizing: border-box;
+}

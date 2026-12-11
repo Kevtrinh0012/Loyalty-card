@@ -53,3 +53,22 @@ npx remotion render Reel3-WhyCafes out/reel3.mp4 --props='{"voiceover":"reel3.mp
 ```
 
 Without `--props` the Reels render silent with captions only.
+
+## Reel 4: "If I were to own a matcha shop" (32s, quick pace, stick-figure style, 69 words)
+
+> If I were to own a matcha shop... paper punch cards? Gone. Customers scan one QR code at the counter, and the card saves straight to Apple Wallet. No app. Every visit, my barista scans it. One scan, one stamp. Ten stamps? Free matcha, right on their lock screen. And I can see exactly who keeps coming back. That's how first-timers become regulars. Tapwell. Loyalty cards for cafes.
+
+| Time | Voiceover |
+|---|---|
+| 0:00–0:03.2 | If I were to own a matcha shop... |
+| 0:03.2–0:05.6 | paper punch cards? Gone. |
+| 0:05.6–0:09 | Customers scan one QR code at the counter, |
+| 0:09–0:12.8 | and the card saves straight to Apple Wallet. No app. |
+| 0:12.8–0:16.8 | Every visit, my barista scans it. One scan, one stamp. |
+| 0:16.8–0:20.6 | Ten stamps? Free matcha, right on their lock screen. |
+| 0:20.6–0:24 | And I can see exactly who keeps coming back. |
+| 0:24–0:28 | That's how first-timers become regulars. |
+| 0:28–0:32 | Tapwell. Loyalty cards for cafes. |
+
+Render with voiceover: `npx remotion render Reel4-MatchaShop out/reel4.mp4 --props='{"voiceover":"reel4.mp3","showSafeArea":false}'`
+Tip: this one works best with an upbeat trending sound added in Instagram/TikTok under the voiceover.

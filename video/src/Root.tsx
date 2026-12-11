@@ -9,6 +9,8 @@ import { Reel2Counter } from "./reels/reel2/Reel2Counter";
 import { REEL2_SECONDS } from "./reels/reel2/script";
 import { Reel3Benefits } from "./reels/reel3/Reel3Benefits";
 import { REEL3_SECONDS } from "./reels/reel3/script";
+import { Reel4MatchaShop } from "./reels/stick/Reel4MatchaShop";
+import { REEL4_SECONDS } from "./reels/stick/script";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -44,6 +46,15 @@ export const RemotionRoot: React.FC = () => {
           id="Reel3-WhyCafes"
           component={Reel3Benefits}
           durationInFrames={sec(REEL3_SECONDS)}
+          fps={REEL.fps}
+          width={REEL.width}
+          height={REEL.height}
+          defaultProps={defaultReelProps}
+        />
+        <Composition
+          id="Reel4-MatchaShop"
+          component={Reel4MatchaShop}
+          durationInFrames={sec(REEL4_SECONDS)}
           fps={REEL.fps}
           width={REEL.width}
           height={REEL.height}
